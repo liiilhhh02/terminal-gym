@@ -68,3 +68,15 @@ h1 a:hover{color:var(--a)}
 #choices button{padding:2px 6px;border-radius:3px}
 #choices [aria-selected=true]{background:var(--a);color:#061416}
 #extra button{display:block;text-align:left;color:var(--a);overflow-wrap:anywhere}
+#version{font:13px monospace;color:var(--dim);margin-left:auto}
+.directory{color:#63c8ff;font-weight:600}
+#play{margin-left:auto}
+#terminal.free #screen{min-height:48vh}
+#body textarea{width:100%;height:36vh;resize:vertical;background:#0b1014;color:inherit;font:inherit;padding:10px;border:1px solid #398389}
+#body textarea+button{color:var(--a)}
+#heading{overflow-wrap:anywhere}
+#log details{white-space:normal;font-size:14px;color:#c3ccd0;margin:0 0 10px}
+#log summary,#log details button{color:var(--a);cursor:pointer}
+#log details button{display:block;text-align:left;overflow-wrap:anywhere;margin:4px 0}
+#chapters{flex-wrap:wrap}
+@media(max-width:600px){#chapters{gap:10px}#chapters button{font-size:13px}#play{margin-left:0}#prompt{max-width:34%}}

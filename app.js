@@ -21,7 +21,17 @@ const sprites=[
  '/..cc...pp/..cc...pp/.cccc..pp/cccccc.pp/..cc...pp/..cc.pppppp/..cc..pppp/..cc...pp/..cc...pp',
  '..wwwwwww/..wbbbbbw/..wwwwwww/..wbbbwwwwww/..wwwwwggggw/..wbbbwwwwww/..wwwwwggggw/.....wwwwwww/.....wgggggw/.....wwwwwww',
  '/.ooooo/oyyyyyyyyyyy/oyyyyyyyyyyo/oooooooooooo/oyyyyyyyyyyo/oyybbbbbbbyo/oyybbbbbbbyo/oyyyyyyyyyyo/oooooooooooo',
- '/..rrr..rrr/.rrrrrrrrrr/rrrrrrrrrrrr/rrrwwwwwwrrr/rrrwrwwrwrrr/.rrwwwwwwrr/..rrrrrrrr/...rrrrrr/....rrrr/.....rr'
+ '/..rrr..rrr/.rrrrrrrrrr/rrrrrrrrrrrr/rrrwwwwwwrrr/rrrwrwwrwrrr/.rrwwwwwwrr/..rrrrrrrr/...rrrrrr/....rrrr/.....rr',
+ '.....rrr/.....rrr/.....r/..bbbbbbbbb/.bccccccbbc/.bwwwwwcbbc/.bccccccbbc/.bbbbbbbbbb/.....oo/.....oo/.....oo',
+ '/.yyyyyyyyyy/yooyyyyyyooy/yyyooyyooyyy/yyyyyooyyyyy/yyyyyyyyyyyy/yyyyyyyyyyyy/oooooooooooo',
+ '....cc/...cccc/...cccc/..cccccc/.ccwwcccc/.ccwccccc/.cccccccc/..bbbbbb/...bbbb',
+ '/..gggggg/..gwwwwg/..gggggg/..gwwwwg/..gggggg/....oo/....oo/....oo/....oo/..oooooo',
+ '/.wwwwwwww/.wbbbbbwwrr/.wwwwwwrrr/.wbbbbyyy/.wwwwyyyw/.wbboywww/.wwowwwww/.wwwwwwww',
+ '.....r/....rrr/...yyyyy/...ywwwy/...yyyyy/....rrr/....www/...rrrrr/...wwwww/..rrrrrrr/cccccccccccc',
+ '...yyyyy/..yooyyyy/.yo...oyy/.yo...oyy/..yyyyyy/....yy/....yy/....yyyy/....yy/....yyyy',
+ '/.rrrrrrrrrr/.rwwwwwwwwr/.rrrrrrrrrr/.rrrrrrrrrr/.rrrwwwrrrr/.rrrrrwrrrr/.rrrwwwrrrr/.rrrrrwrrrr/.rrrwwwrrrr/.rrrrrrrrrr',
+ '....ggg/...ggggg/...ggggg/....ggg/....ggg/..ggggggg/.ggggggggg/.ooooooooo//.ggggggggg',
+ '.....y/.....yyy/.....y/....www/...wwwww/..wwwwwww/.bbbbbbbbb/rrrrrrrrrrrr/.oooooooooo/..oooooooo/cccccccccccc'
 ]
 function icon(i){
  const c=document.createElement('canvas');c.width=c.height=12
@@ -43,19 +53,78 @@ const commands=()=>gymCatalog.available(state.mode,state.aliases)
 function button(text,fn){
  const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b
 }
-const chapters=[['入门','Basics'],['救助站值班','Shelter shift']]
+let playing=false,lessonShell,sandbox,lessonWon=false
+const histories=[historyList,[]]
+// Each lesson owns its checkpoint. Only a first visit inherits a finished
+// predecessor from the same chapter. No history or draft goes into storage.
+const workspaces=new Map()
+function restore(key){
+ if(workspaces.has(key))return workspaces.get(key)
+ try{
+  const data=JSON.parse(localStorage.getItem('gym.workspace.'+key))
+  if(data)return Object.assign(createShell(key,data),{solved:!!data.solved})
+ }catch{}
+ return null
+}
+function persist(){
+ const key=playing?'play':state.level
+ shell.solved=won
+ workspaces.set(key,shell)
+ try{
+  localStorage.setItem('gym.workspace.'+key,JSON.stringify({...shell.snapshot(),solved:won}))
+  $('storage').hidden=true
+ }catch{
+  $('storage').hidden=false
+  $('storage').textContent=t('本次改动仅在当前页面保留','Changes kept in this tab only')
+ }
+}
+function openLesson(i){
+ const saved=restore(i)
+ if(saved)return saved
+ const prior=i%10!==0&&state.done.includes(i-1)&&restore(i-1)
+ return createShell(i,prior?.solved?prior.snapshot(true):null)
+}
+function togglePlay(){
+ dismiss()
+ if(!playing){
+  lessonShell=shell;lessonWon=won
+  sandbox??=restore('play')||createShell()
+  shell=sandbox;won=false
+ }else{
+  shell=lessonShell;won=lessonWon
+ }
+ playing=!playing;state.playing=playing;save()
+ historyList=histories[Number(playing)]
+ cursor=historyList.length;draft=''
+ $('log').replaceChildren()
+ syncView();rail();promptLine();fill('')
+}
+function syncView(){
+ $('lesson').hidden=playing
+ $('rail').hidden=playing
+ $('success').hidden=playing||!won
+ $('terminal').classList.toggle('free',playing)
+ $('reset').textContent=playing?t('重置沙盒','Reset sandbox'):t(...labels.reset)
+ if(playing)log(t('自由练习 · 输入 help 搜索命令，nano 文件名 编辑文本。','Playground · Try help or nano filename to edit text.'),'ghost')
+}
+const chapters=[['入门','Basics'],['救助站值班','Shelter shift'],['小镇邮局','Town post']]
 function rail(){
  const chapter=Math.floor(state.level/10)
  $('chapters').replaceChildren(...chapters.map((names,index)=>{
   const b=button(t(...names),()=>{
+   if(playing)togglePlay()
    if(index===chapter)return
    const first=index*10
    const next=levels.slice(first,first+10).findIndex((_,n)=>!state.done.includes(first+n))
    start(first+Math.max(next,0))
   })
-  b.setAttribute('aria-pressed',String(index===chapter))
+  b.setAttribute('aria-pressed',String(!playing&&index===chapter))
   return b
  }))
+ const play=button('Playground',togglePlay)
+ play.setAttribute('aria-pressed',String(playing))
+ play.id='play'
+ $('chapters').append(play)
  $('levels').replaceChildren(...levels.slice(chapter*10,chapter*10+10).map((_,n)=>{
   const i=chapter*10+n
   const [name]=copy(i)
@@ -65,11 +134,13 @@ function rail(){
  }))
  $('progress').textContent=state.done.length+' / '+levels.length
 }
-function start(i){
- state.level=i;save();rail();shell=createShell(i);won=false
+function start(i,reset=false){
+ state.level=i;save();rail();shell=reset?createShell(i):openLesson(i);won=!!shell.solved
+ persist()
  renderTask(i)
  $('extra').replaceChildren();$('log').replaceChildren();$('success').hidden=true
  cursor=historyList.length;fill('');promptLine()
+ if(won){showSuccess();input.focus()}
 }
 function renderTask(i){
  const [title,desc]=copy(i)
@@ -89,7 +160,7 @@ function translate(){
 }
 $('lang').onclick=()=>{
  state.lang=t('en','zh')
- save();translate();rail();renderTask(state.level)
+ save();translate();rail();renderTask(state.level);syncView()
  if($('extra').querySelector('button')){$('extra').replaceChildren();$('answer').click()}
  else if($('extra').textContent)$('extra').textContent=copy(state.level)[2]
  if(won)showSuccess()
@@ -123,10 +194,27 @@ input.onscroll=paint
 function log(text,cls=''){
  $('log').append(span(text+'\n',cls));$('log').scrollTop=$('log').scrollHeight
 }
+function reportError(error,line){
+ log(error.message,'bad')
+ const [cmd,arg]=line.split(/\s+/)
+ const action=error.action||''
+ const explanation=error.tip||(
+  /quote|引号/i.test(error.message)?t('左右引号需要成对。用引号把含空格的文字包起来。','Close the quote using the same character that opened it.'):
+  !commands().includes(cmd)?t('检查命令拼写，或按 Ctrl+K 按用途搜索。','Check the spelling or use Ctrl+K to search by task.'):
+  cmd==='mkdir'&&arg?t('同名目录可能已存在。先用 ls 检查，再决定是否需要创建。','Check with ls before creating another directory.'):
+  t('用 man 查看当前模拟终端支持的参数。','Use man to see supported arguments in this simulator.'))
+ const details=document.createElement('details'),summary=document.createElement('summary')
+ summary.textContent=t('为什么？','Why?')
+ details.append(summary,explanation)
+ const suggestion=action||(commands().includes(cmd)?'man '+cmd:'help '+cmd)
+ details.append(button(suggestion,()=>fill(suggestion)))
+ $('log').append(details)
+ $('log').scrollTop=$('log').scrollHeight
+}
 function showSuccess(){
    let next=(state.level+1)%levels.length
    if(state.level===levels.length-1&&state.done.length<levels.length)next=levels.findIndex((_,i)=>!state.done.includes(i))
-   const go=button(state.done.length===levels.length&&next===0?t('从头练习','Start over'):t('下一关','Next'),()=>start(next));go.id='next'
+   const go=button(state.done.length===levels.length&&next===0?t('回到第一关','First lesson'):t('下一关','Next'),()=>start(next));go.id='next'
    $('success').replaceChildren(state.done.length===levels.length?t('✓ 全部完成！ ','✓ All done! '):t('✓ 挑战成功！ ','✓ Challenge complete! '),go)
    $('success').hidden=false;go.focus()
 }
@@ -136,20 +224,25 @@ function run(){
  historyList.push(line);cursor=historyList.length;fill('')
  log($('prompt').textContent+' '+line,'good')
  if(/^help(?:\s|$)/.test(line))return guide(line.slice(4).trim())
+ if(/^nano(?:\s|$)/.test(line))return editor(line.slice(4).trim())
  if(line==='clear')return $('log').replaceChildren()
  if(line==='history')return log(historyList.map((l,i)=>i+1+'  '+l).join('\n'))
  if(['bash','zsh'].includes(line))return change(line)
  try{
   const r=shell.run(line,isZ()&&state.aliases,state.mode,state.lang)
   promptLine()
-  if(r.out)log(r.out)
-  if(!won&&levels[state.level][4](r)){
+  if(r.failed&&r.out)log(r.out,'bad')
+  else if(r.out&&r.cmd==='ls'&&!r.trace.at(-1).args.some(a=>a.startsWith('-')&&a.includes('l'))){
+   const base=r.trace.at(-1).directory
+   for(const name of r.out.split('\n'))log(name,shell.isDir(base?base+'/'+name:name)?'directory':'')
+  }else if(r.out)log(r.out)
+  if(!playing&&!won&&!r.failed&&levels[state.level][4](r)){
    won=true
    if(!state.done.includes(state.level))state.done.push(state.level)
    save();rail()
    showSuccess()
-  }else if(!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
- }catch(e){log(e.message,'bad')}
+  }else if(!playing&&!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
+ }catch(e){promptLine();reportError(e,line)}finally{persist()}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
 // Keep the original prefix and suffix until the user edits or accepts a match.
@@ -212,6 +305,11 @@ function recall(d){
 input.onkeydown=e=>{
  if(e.isComposing)return
  const k=e.key
+ if(e.ctrlKey&&k==='c'&&input.selectionStart===input.selectionEnd&&!String(getSelection())){
+  e.preventDefault();log($('prompt').textContent+' '+input.value+'^C','ghost')
+  cursor=historyList.length;draft='';fill('');return
+ }
+ if(e.ctrlKey&&k==='r'){e.preventDefault();historySearch();return}
  if(k==='Tab'&&(!e.shiftKey||menu)){
   e.preventDefault();complete(e.shiftKey?-1:1);return
  }
@@ -239,10 +337,19 @@ input.onkeydown=e=>{
 }
 function change(mode){state.mode=mode;save();promptLine();fill(input.value)}
 for(const m of ['zsh','bash'])$(m).onclick=()=>change(m)
-$('screen').onclick=e=>{if(e.target.tagName!=='BUTTON'&&!getSelection().toString())input.focus()}
+$('screen').onclick=e=>{if(!e.target.closest('button,details')&&!getSelection().toString())input.focus()}
 $('tab').onclick=()=>complete();$('accept').onclick=()=>fill(input.value+ghost)
 $('prev').onclick=()=>recall(-1);$('enter').onclick=run
-$('reset').onclick=()=>start(state.level)
+$('reset').onclick=()=>{
+ if(!playing){
+  if(confirm(t('恢复本关初始文件？其他关卡和通关记录会保留。','Restore this lesson’s original files? Other lessons and progress will stay intact.')))start(state.level,true)
+  return
+ }
+ if(!confirm(t('清空 Playground 中的文件改动和命令历史？','Discard all Playground changes and history?')))return
+ sandbox=shell=createShell();persist()
+ historyList.length=0;cursor=0;draft=''
+ $('log').replaceChildren();syncView();promptLine();fill('')
+}
 $('clear').onclick=()=>{$('log').replaceChildren();input.focus()}
 $('hint').onclick=()=>{const el=$('extra');el.textContent=el.textContent===copy(state.level)[2]?'':copy(state.level)[2];input.focus()}
 $('answer').onclick=()=>{
@@ -252,6 +359,55 @@ $('answer').onclick=()=>{
  input.focus()
 }
 function pop(name){$('heading').textContent=name;$('body').replaceChildren();dialog.showModal()}
+function editor(name){
+ if(!name)return log(t('用法：nano 文件名','Usage: nano filename'),'ghost')
+ const data=shell.file(name)
+ if(data===null)return log(t('请指定文件路径，先确认上级目录存在。','Use a file path with an existing parent directory.'),'bad')
+ pop('nano · '+name)
+ const area=document.createElement('textarea')
+ area.value=data;area.spellcheck=false;area.maxLength=50000
+ area.setAttribute('aria-label',name)
+ const saveFile=()=>{
+  const text=area.value
+  shell.file(name,text&&!text.endsWith('\n')?text+'\n':text)
+  persist();dialog.close();log(t('已保存 ','Saved ')+name,'good')
+ }
+ area.onkeydown=e=>{
+  if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveFile()}
+ }
+ $('body').append(area,button(t('保存并退出','Save and close'),saveFile))
+ area.focus()
+}
+function historySearch(){
+ pop(t('搜索历史','Search history'))
+ const field=document.createElement('input'),results=document.createElement('div')
+ field.type='search';field.value=input.value
+ field.placeholder=t('输入关键词','Filter history')
+ field.setAttribute('aria-label',field.placeholder)
+ results.id='matches'
+ $('body').append(field,results)
+ let index=0,rows=[]
+ function select(n){
+  if(!rows.length)return
+  index=(n+rows.length)%rows.length
+  rows.forEach((b,i)=>b.classList.toggle('selected',i===index))
+  rows[index].scrollIntoView({block:'nearest'})
+ }
+ field.oninput=()=>{
+  rows=[...new Set(historyList.slice().reverse())].filter(s=>s.includes(field.value)).map(s=>button(s,()=>{dialog.close();fill(s)}))
+  results.replaceChildren(...rows)
+  if(!rows.length)results.textContent=t('没有匹配的历史命令','No matching history')
+  select(0)
+ }
+ field.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Enter'){e.preventDefault();rows[index]?.click()}
+  if((e.ctrlKey&&e.key==='r')||['ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();select(index+(e.key==='ArrowUp'?-1:1))
+  }
+ }
+ field.oninput();field.focus()
+}
 function guide(initial=''){
  pop(state.mode+' / '+t('搜索命令','Search commands'))
  const field=document.createElement('input'),results=document.createElement('div')
@@ -328,3 +484,4 @@ $('prefs').onclick=()=>{
 $('close').onclick=()=>dialog.close();dialog.onclose=()=>input.focus()
 translate()
 start(state.level)
+if(state.playing)togglePlay()

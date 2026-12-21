@@ -2,6 +2,7 @@ const gymCatalog=(()=>{
 // Each example runs against the starting filesystem. Search, completion and
 // tldr all read the same catalog. Scope is checked again on execution.
 const catalog = {
+  nano:['编辑文本文件','Edit a text file','nano diary.txt'],
   echo:['输出文字或变量','Print text or a variable','echo hello world','echo $SHELL'],
   pwd:['显示当前目录的路径','Show the current directory','pwd'],
   ls:['列出文件和目录，-a 显示隐藏文件','List files, including hidden files with -a','ls','ls -a ~','ls -l ~/notes'],
@@ -16,6 +17,7 @@ const catalog = {
   history:['查看命令历史','Show command history','history'],
   clear:['清屏','Clear the terminal','clear'],
   help:['搜索命令','Search commands','help','help file'],
+  man:['打开命令手册','Read the command manual','man ls','man grep'],
   tldr:['查看命令用法和示例','Look up command examples','tldr ls','tldr grep'],
   bash:['切换到 Bash','Switch to Bash','bash'],
   zsh:['切换到 zsh','Switch to zsh','zsh'],
@@ -88,6 +90,19 @@ function shortHelp(k,lang){
   const [zh,en,...examples]=catalog[k]
   return [k+'  '+(lang==='en'?en:zh),'',...examples.map(s=>(notes[s]?'  '+notes[s][lang==='en'?1:0]+'\n':'')+'  $ '+s)].join('\n')
 }
-return {catalog,available,searchCatalog,shortHelp}
+function manual(k,lang,mode){
+ const zh=lang!=='en'
+ const options={
+  ls:'-a  '+(zh?'包括隐藏文件':'include hidden files')+'\n-l  '+(zh?'显示详情':'long format'),
+  grep:'-i  '+(zh?'忽略大小写':'ignore case')+'\n-v  '+(zh?'反向匹配':'invert match')+'\n-n  '+(zh?'显示行号':'line numbers')+'\n-c  '+(zh?'统计行数':'count matches'),
+  cd:zh?'~  主目录    ..  上级目录    -  上次所在目录':'~  home    ..  parent    -  previous directory',
+  echo:zh?'>  覆盖文件    >>  追加一行':'>  overwrite    >>  append',
+  sort:'-n  numeric    -r  reverse    -u  unique',
+  wc:'-l  lines    -w  words    -c  bytes    -m  characters'
+ }
+ const [cn,en,...samples]=catalog[k]
+ return [k.toUpperCase()+' · '+mode,zh?cn:en,options[k],zh?'用法示例':'EXAMPLES',...samples.map(s=>'  '+s)].filter(Boolean).join('\n')
+}
+return {catalog,available,searchCatalog,shortHelp,manual}
 })()
 if(typeof module!=="undefined")module.exports=gymCatalog

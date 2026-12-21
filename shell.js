@@ -1,16 +1,46 @@
+const letter='To Mina: The last ferry leaves at sunset.\n'
 const roster='cat Luna\ndog Max\ncat Milo\nbird Sky\ndog Pip\n'
 const night='18:00 OPEN\n19:00 FEED Luna\n20:00 FEED Max\n21:00 CLOSE\n'
 const home='/home/guest'
-const {available,shortHelp}=typeof module!=='undefined'?require('./catalog'):gymCatalog
-function createShell(level=0){
+const {available,shortHelp,manual}=typeof module!=='undefined'?require('./catalog'):gymCatalog
+function createShell(level=0,snapshot=null){
  const fs=new Map([['/',null],['/home',null],[home,null],[home+'/notes',null],[home+'/notes/todo.txt','read\nwalk\ncode\n'],[home+'/hello.txt','Hello, guest!\n'],[home+'/.secret','Keep going!\n'],[home+'/pets.txt','cat Luna\ndog Max\ncat Milo\nbird Sky\n']])
- if(level>=10){
+ if(level>=10&&level<20){
   fs.set(home+'/shelter',null)
   fs.set(home+'/shelter/arrivals.txt',roster)
-  fs.set(home+'/shelter/night.log',night)
+  if(level===19){
+   fs.set(home+'/archive',null)
+   fs.set(home+'/archive/night.log',night)
+  }else fs.set(home+'/shelter/night.log',night)
+ }
+ // Standalone starting points for skips and resets. A saved workspace
+ // supersedes these defaults during continuous play.
+ if(level>=20){
+  for(const d of ['post','post/pier-7','post/pier-7/box-3'])fs.set(home+'/'+d,null)
+  fs.set(home+'/post/letter.txt',letter)
+  fs.set(home+'/post/routes.txt','Kai hill-5\nMina pier-7\nLin mill-2\n')
+  fs.set(home+'/post/pier-7/.instructions','Leave letter.txt in box-3.\n')
+  if(level>=21)fs.set(home+'/mailbox',null)
+  if(level>=22)fs.set(home+(level>=28?'/post/pier-7/box-3':'/mailbox')+'/letter.txt',letter)
+  if(level>=25)fs.set(home+'/mailbox/route.txt','Mina pier-7\n'+(level>=29?'DELIVERED\n':''))
  }
  const stack=[]
- let cwd=home
+ let cwd=home,previous
+ if(snapshot){
+  const saved=new Map(snapshot.entries)
+  if(saved.get('/')!==null||saved.get(home)!==null||saved.get(snapshot.cwd)!==null||
+    [...saved].some(([k,v])=>typeof k!=='string'||!k.startsWith('/')||
+      (v!==null&&typeof v!=='string')||k!=='/'&&saved.get(k.slice(0,k.lastIndexOf('/'))||'/')!==null))
+   throw Error('Invalid workspace')
+  fs.clear()
+  for(const [name,value] of saved)fs.set(name,value)
+  cwd=snapshot.cwd
+  previous=snapshot.previous
+  stack.push(...snapshot.stack.filter(d=>fs.get(d)===null))
+ }
+ function snapshotOf(next=false){
+  return {entries:[...fs],cwd:next?home:cwd,previous:next?undefined:previous,stack:next?[]:[...stack]}
+ }
  function path(p='.'){
   if(p==='~'||p.startsWith('~/'))p=home+p.slice(1)
   const parts=[]
@@ -25,36 +55,129 @@ function createShell(level=0){
   return [...fs.keys()].filter(k=>k!==d&&k.startsWith(start)&&!k.slice(start.length).includes('/')).map(k=>k.slice(start.length)).sort()
  }
  function complete(line,commands){
-  const words=line.split('|').pop().trimStart().split(/\s+/),word=words.pop()
-  if(!words.length||words.length===1&&['tldr','help','type','whence'].includes(words[0]))return commands.filter(c=>c.startsWith(word)).map(c=>c+' ')
+  const words=line.split(/[|;&>]/).pop().trimStart().split(/\s+/),word=words.pop()
+  if(!words.length||words.length===1&&['tldr','man','help','type','whence'].includes(words[0]))return commands.filter(c=>c.startsWith(word)).map(c=>c+' ')
   const prefix=word.slice(0,word.lastIndexOf('/')+1),dir=path(prefix||'.')
   return names(dir).filter(n=>n.startsWith(word.slice(prefix.length))&&(!n.startsWith('.')||word.slice(prefix.length).startsWith('.')))
    .filter(n=>words[0]!=='cd'||fs.get(path(prefix+n))===null)
    .map(n=>prefix+n+(fs.get(path(prefix+n))===null?'/':' '))
  }
+ function wildcard(name,pattern){
+      // Wildcards are matched literally except * and ?, with no regex evaluation.
+      let i=0,j=0,star=-1,mark=0
+      while(i<name.length){
+       if(pattern[j]==='*'){star=j++;mark=i}
+       else if(pattern[j]==='?'||pattern[j]===name[i]){i++;j++}
+       else if(star>=0){i=++mark;j=star+1}
+       else return false
+      }
+      return !pattern.slice(j).replaceAll('*','')
+     }
+ // Only the teaching grammar below is interpreted. Never execute host code.
+ function parse(line,msg){
+  const groups=[]
+  let group={op:';',stages:[[]]},word='',quote='',started=false,quoted=false,redirect=''
+  function flush(){
+   if(!started)return
+   if(redirect){group.target={name:word,append:redirect==='>>'};redirect=''}
+   else group.stages.at(-1).push({word,quoted})
+   word='';started=false;quoted=false
+  }
+  function syntax(){throw Error(msg('请检查管道、连接符和输出文件名。','Check pipes, separators and the output file name.'))}
+  function finish(){
+   flush()
+   if(redirect||group.stages.some(s=>!s.length))syntax()
+   groups.push(group)
+  }
+  for(let i=0;i<line.length;i++){
+   const c=line[i]
+   if(quote){if(c===quote)quote='';else word+=c;continue}
+   if(c==='"'||c==="'"){quote=c;quoted=true;started=true;continue}
+   if(/\s/.test(c)){flush();continue}
+   if(!'|;&>'.includes(c)){word+=c;started=true;continue}
+   flush()
+   if(redirect)syntax()
+   if(c==='>'){
+    if(group.target)syntax()
+    redirect='>'
+    if(line[i+1]==='>'){redirect='>>';i++}
+   }else if(c==='|'){
+    if(group.target)syntax()
+    group.stages.push([])
+   }else{
+    if(c==='&'&&line[++i]!=='&')syntax()
+    finish()
+    group={op:c,stages:[[]]}
+   }
+  }
+  if(quote)throw Error(msg('引号还没有闭合。','Unclosed quote.'))
+  if(started||group.stages.length>1||group.stages[0].length||redirect||group.op==='&'||!groups.length)finish()
+  return groups
+ }
+ function expand({word,quoted},mode,msg){
+  if(quoted||!/[?*]/.test(word))return [word]
+  const base=word.slice(0,word.lastIndexOf('/')+1),pattern=word.slice(base.length)
+  const hits=names(path(base||'.')).filter(n=>(!n.startsWith('.')||pattern.startsWith('.'))&&wildcard(n,pattern))
+  if(!hits.length&&mode==='zsh')throw Error(msg('没有匹配的文件：','No matches found: ')+word)
+  return hits.length?hits.map(n=>base+n):[word]
+ }
  function run(line,aliases=false,mode='zsh',lang='zh'){
   const msg=(zh,en)=>lang==='en'?en:zh
+  const groups=parse(line,msg),outputs=[]
+  let last,failed=false
+  for(const {op,stages,target} of groups){
+   if(op==='&'&&failed)continue
+   try{
+    const dest=target&&path(target.name)
+    if(target&&(!target.name||target.name.endsWith('/')||fs.get(dest)===null||fs.get(path(dest+'/..'))!==null))
+     throw Error(msg('无法写入文件：','Cannot write file: ')+target.name)
+    const expanded=stages.map(stage=>stage.flatMap(token=>expand(token,mode,msg)))
+    last=execute(expanded,aliases,mode,lang,msg)
+    failed=last.failed
+    if(target){
+     const content=(target.append?fs.get(dest)||'':'')+last.raw
+     if(content.length>100000)throw Error(msg('文件过大。','File too large.'))
+     fs.set(dest,content)
+     last.out=''
+     last.redirect=dest
+    }
+    if(last.out)outputs.push(last.out)
+   }catch(error){
+    if(groups.length===1)throw error
+    failed=true
+    outputs.push(error.message)
+    last={cmd:'',trace:[],cwd,fs,failed:true}
+   }
+  }
+  return {...last,out:outputs.join('\n')}
+ }
+ function problem(message,tip,action){
+  throw Object.assign(new Error(message),{tip,action})
+ }
+ function pathError(cmd,name,msg){
+  const value=fs.get(path(name))
+  if(value===null)problem(cmd+': '+name+': Is a directory',
+   msg('这是目录。先列出目录里的文件，再读取具体文件。','This is a directory. List its contents, then read a file inside it.'),'ls '+name)
+  if(value!==undefined)problem(cmd+': '+name+': Not a directory',
+   msg('这是文件。cd 只能进入目录，cat 可以查看文件。','This is a file. Use cd for directories and cat to read files.'),'cat '+name)
+  const dir=path(name+'/..')
+  problem(cmd+': '+name+': No such file or directory',
+   msg('当前目录是 '+cwd+'。检查大小写，也可以按 Tab 补全路径。','You are in '+cwd+'. Check capitalization or use Tab to complete the path.'),
+   fs.get(dir)===null?'ls -a '+dir:'pwd')
+ }
+ function execute(stages,aliases,mode,lang,msg){
   const keys=available(mode,aliases)
   const vars={HOME:home,USER:'guest',SHELL:'/bin/'+mode,PWD:cwd}
-  // Only unquoted pipes separate stages. No JS or system shell is evaluated.
-  const stages=[[]]
-  let word='',quote='',started=false
-  function flush(){if(started)stages.at(-1).push(word);word='';started=false}
-  for(const ch of line){
-   if(quote){if(ch===quote)quote='';else word+=ch}
-   else if(ch==="'"||ch==='"'){quote=ch;started=true}
-   else if(ch==='|'){flush();stages.push([])}
-   else if(/\s/.test(ch))flush()
-   else{word+=ch;started=true}
-  }
-  flush()
-  if(quote)throw Error(msg('引号还没有闭合。','Unclosed quote.'))
-  if(stages.some(s=>!s.length))throw Error(msg('管道两侧都需要命令。','A pipe needs a command on both sides.'))
   let out,cmd,args
   const trace=[]
   for(const stage of stages){
    ;[cmd,...args]=stage
-   if(!keys.includes(cmd))throw Error(msg('未识别命令：'+cmd+'，输入 help 搜索。','Unknown command: '+cmd+'. Try help.'))
+   if(!keys.includes(cmd)){
+    const likely=keys.find(k=>k.length>1&&cmd.length===k.length&&[...k].filter((c,i)=>cmd[i]!==c).length===1)
+    problem(msg('未识别命令：','Unknown command: ')+cmd,
+     likely?msg('是不是想输入 ','Did you mean ')+likely+'?':msg('按 Ctrl+K 搜索可用命令。','Press Ctrl+K to search commands.'),
+     likely?[likely,...args].join(' '):'help '+cmd)
+   }
    const usage=()=>{throw Error(shortHelp(cmd,lang))}
    if(aliases&&cmd==='la'){cmd='ls';args.unshift('-a')}
    if(aliases&&cmd==='..'){cmd='cd';args.unshift('..')}
@@ -63,7 +186,7 @@ function createShell(level=0){
    const read=f=>{
     if(f===undefined){if(out===undefined)throw Error(msg('请指定文件名，或通过 | 传入内容。','Specify a file or pipe in text with |.'));return out}
     const data=fs.get(path(f))
-    if(typeof data!=='string')throw Error(msg(f+' 不是可读文件，试试 ls。',f+' is not a readable file. Try ls.'))
+    if(typeof data!=='string')pathError(cmd,f,msg)
     return data
    }
    const lines=s=>s?s.replace(/\n$/,'').split('\n'):[]
@@ -72,6 +195,10 @@ function createShell(level=0){
    if(['pwd','whoami'].includes(cmd)&&args.length)throw Error(msg(cmd+' 无需参数。',cmd+' takes no arguments.'))
    if(['cd','touch','mkdir'].includes(cmd)&&args.length>1)throw Error(msg('这里一次只支持一个路径。','Use one path at a time.'))
    switch(cmd){
+    case 'man':{
+     if(args.length!==1||!keys.includes(args[0]))usage()
+     out=manual(args[0],lang,mode);break
+    }
     case 'tldr':{
      if(args.length>1)usage()
      if(!args.length){out=shortHelp('tldr',lang);break}
@@ -112,15 +239,7 @@ function createShell(level=0){
       if(!opts.length)return true
       if(opts[0]==='-type')return opts[1]===(isDir?'d':'f')
       const pattern=opts[1]
-      // Wildcards are matched literally except * and ?, with no regex evaluation.
-      let i=0,j=0,star=-1,mark=0
-      while(i<name.length){
-       if(pattern[j]==='*'){star=j++;mark=i}
-       else if(pattern[j]==='?'||pattern[j]===name[i]){i++;j++}
-       else if(star>=0){i=++mark;j=star+1}
-       else return false
-      }
-      return !pattern.slice(j).replaceAll('*','')
+      return wildcard(name,pattern)
      }
      const rows=[]
      function walk(d,label,prefix){
@@ -216,10 +335,13 @@ function createShell(level=0){
      const flags=args.filter(a=>a.startsWith('-')).join('').replaceAll('-','')
      if(/[^al1]/.test(flags))usage()
      const all=flags.includes('a'),params=args.filter(a=>!a.startsWith('-'))
-     if(params.length>1)throw Error(msg('示例：ls -a notes','Example: ls -a notes'))
+     if(params.length>1){
+      if(params.some(n=>!fs.has(path(n))))usage()
+      out=join(params);break
+     }
      const d=path(params[0])
      trace.at(-1).directory=d
-     if(!fs.has(d))throw Error(msg('找不到路径。可使用 ls 或 ls -a。','Path not found. Try ls or ls -a.'))
+     if(!fs.has(d))pathError(cmd,params[0]||'.',msg)
      const folder=fs.get(d)===null
      const entries=folder?[...(all?['.','..']:[]),...names(d).filter(n=>all||!n.startsWith('.'))]:params
      out=join(entries.map(n=>{
@@ -230,9 +352,11 @@ function createShell(level=0){
      break
     }
     case 'cd':{
-     const d=args.length?p:home
-     if(fs.get(d)!==null)throw Error(msg('找不到目录，输入 ls 查看可用路径。','Directory not found. Use ls to see available paths.'))
-     cwd=d;out='';break
+     const back=args[0]==='-'
+     const d=back?previous:args.length?p:home
+     if(!d)problem('cd: OLDPWD not set',msg('先进入一个目录，再用 cd - 返回。','Visit another directory before returning.'),'cd ~')
+     if(fs.get(d)!==null)pathError(cmd,back?d:args[0],msg)
+     previous=cwd;cwd=d;out=back?cwd:'';break
     }
     case 'mkdir':case 'touch':
      if(!args[0]||args[0].startsWith('-'))throw Error(msg('请提供名称。','Please supply a name.'))
@@ -268,10 +392,17 @@ function createShell(level=0){
     }
     default:throw Error(msg('未识别命令「'+cmd+'」。输入 help 查看支持的命令。','Unknown command: '+cmd+'. Type help to see supported commands.'))
    }
+   if(out&&!out.endsWith('\n'))out+='\n'
    if(out.length>50000)throw Error(msg('输出过长，请减少参数。','Output too long. Use fewer arguments.'))
   }
-  return {cmd,out:out.replace(/\n$/,''),trace,cwd,fs}
+  return {cmd,raw:out,failed:cmd==='grep'&&!out,out:out.replace(/\n$/,''),trace,cwd,fs}
  }
- return {run,complete,get cwd(){return cwd}}
+ function file(name,content){
+  const dest=path(name)
+  if(!name||name.endsWith('/')||fs.get(dest)===null||fs.get(path(dest+'/..'))!==null)return null
+  if(content!==undefined)fs.set(dest,content)
+  return fs.get(dest)||''
+ }
+ return {run,complete,file,snapshot:snapshotOf,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
 }
-if(typeof module!=='undefined')module.exports={createShell,home,roster,night}
+if(typeof module!=='undefined')module.exports={createShell,home,roster,night,letter}
