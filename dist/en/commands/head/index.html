@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>head command: Read the first lines | Terminal Gym</title>
+<meta name="description" content="head prints ten lines by default. Use -n to inspect just one record before processing a large file.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/commands/head/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/head/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/head/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/head/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="head command: Read the first lines | Terminal Gym">
+<meta property="og:description" content="head prints ten lines by default. Use -n to inspect just one record before processing a large file.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/commands/head/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"head command: Read the first lines","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"head prints ten lines by default. Use -n to inspect just one record before processing a large file.","url":"https://liiilhhh02.github.io/terminal-gym/en/commands/head/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="head"><header><a href="../../">Terminal Gym</a>
+<a href="../">Commands</a>
+<a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../commands/head/">中文</a></header>
+<h1>head command: Read the first lines</h1><p>head prints ten lines by default. Use -n to inspect just one record before processing a large file.</p>
+<code class="syntax">head -n COUNT [FILE]</code><section class="examples">
+<div><p>Read the first animal record.</p><button data-example="head -n 1 pets.txt">Insert</button><pre><b>$ head -n 1 pets.txt</b>
+cat Luna</pre></div>
+<div><p>Sort first, then take the first two lines.</p><button data-example="sort pets.txt | head -n 2">Insert</button><pre><b>$ sort pets.txt | head -n 2</b>
+bird Sky
+cat Luna</pre></div>
+</section><section class="lab"><div class="bar"><strong>Try it</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">Reset</button></div>
+<p>Print the first three lines of pets.txt in their original order.</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="Shell command" placeholder="Type a command" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">Run</button></form>
+<div id="feedback" role="status"></div><details><summary>One solution</summary><code>head -n 3 pets.txt</code></details></section>
+<p class="labnote">Temporary shell. Refresh to reset. Tab completes, ↑ ↓ recall commands.</p>
+<a class="practice" href="../../#lesson-13">Related lesson · 13</a>
+<nav><a data-key="find" href="../find/"><b>find</b> Find files by name and type</a><a data-key="grep" href="../grep/"><b>grep</b> Filter lines by keyword</a><a data-key="tail" href="../tail/"><b>tail</b> Read the last lines</a><a data-key="wc" href="../wc/"><b>wc</b> Count lines and words</a></nav>
+<script src="../../../catalog.js?v=0.6"></script>
+<script src="../../../shell.js?v=0.6"></script>
+<script src="../../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../../lab.js?v=0.6"></script></body></html>

@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cut command: Extract a delimited field | Terminal Gym</title>
+<meta name="description" content="Field numbers start at 1. Set a single delimiter with -d and a field with -f. Repeated spaces count as separate delimiters.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/commands/cut/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/cut/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/cut/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/cut/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="cut command: Extract a delimited field | Terminal Gym">
+<meta property="og:description" content="Field numbers start at 1. Set a single delimiter with -d and a field with -f. Repeated spaces count as separate delimiters.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/commands/cut/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"cut command: Extract a delimited field","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"Field numbers start at 1. Set a single delimiter with -d and a field with -f. Repeated spaces count as separate delimiters.","url":"https://liiilhhh02.github.io/terminal-gym/en/commands/cut/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="cut"><header><a href="../../">Terminal Gym</a>
+<a href="../">Commands</a>
+<a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../commands/cut/">中文</a></header>
+<h1>cut command: Extract a delimited field</h1><p>Field numbers start at 1. Set a single delimiter with -d and a field with -f. Repeated spaces count as separate delimiters.</p>
+<code class="syntax">cut -d CHAR -f NUMBER [FILE]</code><section class="examples">
+<div><p>Split on spaces to extract species.</p><button data-example="cut -d &quot; &quot; -f 1 pets.txt">Insert</button><pre><b>$ cut -d &quot; &quot; -f 1 pets.txt</b>
+cat
+dog
+cat
+bird</pre></div>
+<div><p>Use a colon as the delimiter.</p><button data-example="echo red:green:blue | cut -d : -f 2">Insert</button><pre><b>$ echo red:green:blue | cut -d : -f 2</b>
+green</pre></div>
+</section><section class="lab"><div class="bar"><strong>Try it</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">Reset</button></div>
+<p>Extract the second field of pets.txt and keep the four names in order.</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="Shell command" placeholder="Type a command" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">Run</button></form>
+<div id="feedback" role="status"></div><details><summary>One solution</summary><code>cut -d &quot; &quot; -f 2 pets.txt</code></details></section>
+<p class="labnote">Temporary shell. Refresh to reset. Tab completes, ↑ ↓ recall commands.</p>
+<a class="practice" href="../../#lesson-16">Related lesson · 16</a>
+<nav><a data-key="wc" href="../wc/"><b>wc</b> Count lines and words</a><a data-key="sort" href="../sort/"><b>sort</b> Sort and deduplicate lines</a><a data-key="awk" href="../awk/"><b>awk</b> Read text by field</a><a data-key="sed" href="../sed/"><b>sed</b> Replace text and select lines</a></nav>
+<script src="../../../catalog.js?v=0.6"></script>
+<script src="../../../shell.js?v=0.6"></script>
+<script src="../../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../../lab.js?v=0.6"></script></body></html>

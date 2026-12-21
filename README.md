@@ -4,6 +4,12 @@
  
 [中文在线练习](https://liiilhhh02.github.io/terminal-gym/) · [Practice Linux commands in English](https://liiilhhh02.github.io/terminal-gym/en/)
 
+## v0.6 · 命令百科
+
+[中文命令百科](https://liiilhhh02.github.io/terminal-gym/commands/) · [Command reference](https://liiilhhh02.github.io/terminal-gym/en/commands/) · [版本路线图](ROADMAP.md)
+
+搜索 12 个常用命令，填入示例后按 Enter，在独立的模拟终端中完成小练习。练习区刷新即重置，不写入主线进度。新增的 awk 仅支持单字段输出与单字符分隔符，sed 支持字面替换和按行打印。完整脚本、正则替换和原地编辑不在本版范围内。
+
 ### Linux 命令行教程
 
 - [用 pwd、ls、cd 和 cat 读取文件](https://liiilhhh02.github.io/terminal-gym/guides/linux-files/)
@@ -12,12 +18,12 @@
 
 ### 发布
 
-修改首页模板 `home.template.html` 或教程 `guides.js` 后运行 `node build.js`。它会生成双语 HTML、页面元数据和 [sitemap.xml](https://liiilhhh02.github.io/terminal-gym/sitemap.xml)，并在模拟终端内验证示例。随后执行 `node test.js` 和 `node test-ui.cjs`。
+修改首页模板 `home.template.html` 、教程 `guides.js` 或词条 `dist/book.js` 后运行 `node build.js`。它会生成双语 HTML、页面元数据和 [sitemap.xml](https://liiilhhh02.github.io/terminal-gym/sitemap.xml)，并在模拟终端内验证示例。随后执行 `node test.js`、`node test-ui.cjs` 和 `node test-book.js`。
 
 GitHub Pages 使用 gh-pages 分支根目录。发布时将 dist/ 的内容放到该分支根目录，保留 .nojekyll。
 
 打开 dist/index.html 即可使用。无需安装依赖、启动服务或联网。部署时把 dist 目录中的文件放到任意静态网站根目录。
-运行测试需要 Node.js 18 或更新版本，执行 node test.js 和 node test-ui.cjs。
+运行测试需要 Node.js 18 或更新版本，执行上述三组测试。
 
 ## 练习
 

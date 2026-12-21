@@ -10,6 +10,8 @@ const catalog = {
   cat:['查看或合并文件内容','Read or concatenate files','cat ~/hello.txt','cat ~/hello.txt ~/pets.txt'],
   mkdir:['创建文件夹','Create a directory','mkdir studio'],
   touch:['创建空文件','Create an empty file','touch diary.txt'],
+  awk:['按列提取字段','Print a field from each row',"awk '{print $2}' pets.txt","awk '{print $NF}' pets.txt"],
+  sed:['替换文字或选取行','Replace text or select lines',"sed 's/cat/feline/g' pets.txt","sed -n '1,2p' pets.txt"],
   grep:['搜索包含关键词的行','Search for matching lines','grep cat ~/pets.txt','grep -i luna ~/pets.txt','grep -v cat ~/pets.txt'],
   wc:['统计行数、单词数和字节数','Count lines, words and bytes','wc -l ~/pets.txt','cat ~/pets.txt | wc -w'],
   sort:['按行排序','Sort lines','sort ~/pets.txt','sort -r ~/pets.txt'],

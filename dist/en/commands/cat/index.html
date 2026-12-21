@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>cat command: Read and combine files | Terminal Gym</title>
+<meta name="description" content="cat prints files in the order you supply them. If a path points to a folder, use ls to see the file names inside.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/commands/cat/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/cat/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/cat/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/cat/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="cat command: Read and combine files | Terminal Gym">
+<meta property="og:description" content="cat prints files in the order you supply them. If a path points to a folder, use ls to see the file names inside.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/commands/cat/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"cat command: Read and combine files","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"cat prints files in the order you supply them. If a path points to a folder, use ls to see the file names inside.","url":"https://liiilhhh02.github.io/terminal-gym/en/commands/cat/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="cat"><header><a href="../../">Terminal Gym</a>
+<a href="../">Commands</a>
+<a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../commands/cat/">中文</a></header>
+<h1>cat command: Read and combine files</h1><p>cat prints files in the order you supply them. If a path points to a folder, use ls to see the file names inside.</p>
+<code class="syntax">cat [FILE ...]</code><section class="examples">
+<div><p>Read a greeting.</p><button data-example="cat hello.txt">Insert</button><pre><b>$ cat hello.txt</b>
+Hello, guest!</pre></div>
+<div><p>Print two files in sequence without changing either.</p><button data-example="cat notes/todo.txt hello.txt">Insert</button><pre><b>$ cat notes/todo.txt hello.txt</b>
+read
+walk
+code
+Hello, guest!</pre></div>
+</section><section class="lab"><div class="bar"><strong>Try it</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">Reset</button></div>
+<p>Use one cat command to print the greeting before the to-do list.</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="Shell command" placeholder="Type a command" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">Run</button></form>
+<div id="feedback" role="status"></div><details><summary>One solution</summary><code>cat hello.txt notes/todo.txt</code></details></section>
+<p class="labnote">Temporary shell. Refresh to reset. Tab completes, ↑ ↓ recall commands.</p>
+<a class="practice" href="../../#lesson-5">Related lesson · 5</a>
+<nav><a data-key="ls" href="../ls/"><b>ls</b> List directory contents</a><a data-key="cd" href="../cd/"><b>cd</b> Change directory</a><a data-key="find" href="../find/"><b>find</b> Find files by name and type</a><a data-key="grep" href="../grep/"><b>grep</b> Filter lines by keyword</a></nav>
+<script src="../../../catalog.js?v=0.6"></script>
+<script src="../../../shell.js?v=0.6"></script>
+<script src="../../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../../lab.js?v=0.6"></script></body></html>

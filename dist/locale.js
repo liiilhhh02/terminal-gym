@@ -31,6 +31,7 @@ const englishLevels=[
  ['The last ferry','Copy the signed slip to <code>post/receipt.txt</code>. Read that copy to confirm delivery before the ferry leaves.','Connect cp and cat with && to run the second command only if the first succeeds.']
 ]
 const labels={
+ reference:['命令百科','Commands'],
  guide:['搜索命令','Search'],prefs:['插件设置','Plugins'],lang:['English','中文'],
  hint:['提示','Hint'],answer:['查看解法','Solution'],clear:['清屏','Clear'],reset:['重置本关','Reset'],
  run:['运行 ↵','Run ↵'],local:['本地模拟终端','Local shell simulator'],

@@ -1,0 +1,44 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>sort command: Sort and deduplicate lines | Terminal Gym</title>
+<meta name="description" content="sort compares text by default. Use -n for numeric order, -r to reverse it and -u to keep a single copy of identical lines.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/commands/sort/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/sort/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/sort/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/sort/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="sort command: Sort and deduplicate lines | Terminal Gym">
+<meta property="og:description" content="sort compares text by default. Use -n for numeric order, -r to reverse it and -u to keep a single copy of identical lines.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/commands/sort/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"sort command: Sort and deduplicate lines","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"sort compares text by default. Use -n for numeric order, -r to reverse it and -u to keep a single copy of identical lines.","url":"https://liiilhhh02.github.io/terminal-gym/en/commands/sort/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="sort"><header><a href="../../">Terminal Gym</a>
+<a href="../">Commands</a>
+<a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../commands/sort/">中文</a></header>
+<h1>sort command: Sort and deduplicate lines</h1><p>sort compares text by default. Use -n for numeric order, -r to reverse it and -u to keep a single copy of identical lines.</p>
+<code class="syntax">sort [-nru] [FILE]</code><section class="examples">
+<div><p>Order the animal records as text.</p><button data-example="sort pets.txt">Insert</button><pre><b>$ sort pets.txt</b>
+bird Sky
+cat Luna
+cat Milo
+dog Max</pre></div>
+<div><p>Place 10 after 9 by sorting numerically.</p><button data-example="seq 8 12 | sort -n">Insert</button><pre><b>$ seq 8 12 | sort -n</b>
+8
+9
+10
+11
+12</pre></div>
+</section><section class="lab"><div class="bar"><strong>Try it</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">Reset</button></div>
+<p>Generate 8 through 12 with seq, then sort the numbers from largest to smallest.</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="Shell command" placeholder="Type a command" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">Run</button></form>
+<div id="feedback" role="status"></div><details><summary>One solution</summary><code>seq 8 12 | sort -nr</code></details></section>
+<p class="labnote">Temporary shell. Refresh to reset. Tab completes, ↑ ↓ recall commands.</p>
+<a class="practice" href="../../#lesson-17">Related lesson · 17</a>
+<nav><a data-key="tail" href="../tail/"><b>tail</b> Read the last lines</a><a data-key="wc" href="../wc/"><b>wc</b> Count lines and words</a><a data-key="cut" href="../cut/"><b>cut</b> Extract a delimited field</a><a data-key="awk" href="../awk/"><b>awk</b> Read text by field</a></nav>
+<script src="../../../catalog.js?v=0.6"></script>
+<script src="../../../shell.js?v=0.6"></script>
+<script src="../../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../../lab.js?v=0.6"></script></body></html>
