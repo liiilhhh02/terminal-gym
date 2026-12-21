@@ -142,14 +142,17 @@ function run(){
  try{
   const r=shell.run(line,isZ()&&state.aliases,state.mode,state.lang)
   promptLine()
-  if(r.out)log(r.out)
+  if(r.out&&r.cmd==='ls'&&!r.trace.at(-1).args.some(a=>a.startsWith('-')&&a.includes('l'))){
+   const base=r.trace.at(-1).directory
+   for(const name of r.out.split('\n'))log(name,shell.isDir(base?base+'/'+name:name)?'directory':'')
+  }else if(r.out)log(r.out)
   if(!won&&levels[state.level][4](r)){
    won=true
    if(!state.done.includes(state.level))state.done.push(state.level)
    save();rail()
    showSuccess()
   }else if(!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
- }catch(e){log(e.message,'bad')}
+ }catch(e){promptLine();log(e.message,'bad')}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
 // Keep the original prefix and suffix until the user edits or accepts a match.
@@ -212,6 +215,11 @@ function recall(d){
 input.onkeydown=e=>{
  if(e.isComposing)return
  const k=e.key
+ if(e.ctrlKey&&k==='c'&&input.selectionStart===input.selectionEnd&&!String(getSelection())){
+  e.preventDefault();log($('prompt').textContent+' '+input.value+'^C','ghost')
+  cursor=historyList.length;draft='';fill('');return
+ }
+ if(e.ctrlKey&&k==='r'){e.preventDefault();historySearch();return}
  if(k==='Tab'&&(!e.shiftKey||menu)){
   e.preventDefault();complete(e.shiftKey?-1:1);return
  }
@@ -252,6 +260,36 @@ $('answer').onclick=()=>{
  input.focus()
 }
 function pop(name){$('heading').textContent=name;$('body').replaceChildren();dialog.showModal()}
+function historySearch(){
+ pop(t('搜索历史','Search history'))
+ const field=document.createElement('input'),results=document.createElement('div')
+ field.type='search';field.value=input.value
+ field.placeholder=t('输入关键词','Filter history')
+ field.setAttribute('aria-label',field.placeholder)
+ results.id='matches'
+ $('body').append(field,results)
+ let index=0,rows=[]
+ function select(n){
+  if(!rows.length)return
+  index=(n+rows.length)%rows.length
+  rows.forEach((b,i)=>b.classList.toggle('selected',i===index))
+  rows[index].scrollIntoView({block:'nearest'})
+ }
+ field.oninput=()=>{
+  rows=[...new Set(historyList.slice().reverse())].filter(s=>s.includes(field.value)).map(s=>button(s,()=>{dialog.close();fill(s)}))
+  results.replaceChildren(...rows)
+  if(!rows.length)results.textContent=t('没有匹配的历史命令','No matching history')
+  select(0)
+ }
+ field.onkeydown=e=>{
+  if(e.isComposing)return
+  if(e.key==='Enter'){e.preventDefault();rows[index]?.click()}
+  if((e.ctrlKey&&e.key==='r')||['ArrowUp','ArrowDown'].includes(e.key)){
+   e.preventDefault();select(index+(e.key==='ArrowUp'?-1:1))
+  }
+ }
+ field.oninput();field.focus()
+}
 function guide(initial=''){
  pop(state.mode+' / '+t('搜索命令','Search commands'))
  const field=document.createElement('input'),results=document.createElement('div')
