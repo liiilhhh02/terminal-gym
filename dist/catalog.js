@@ -2,6 +2,7 @@ const gymCatalog=(()=>{
 // Each example runs against the starting filesystem. Search, completion and
 // tldr all read the same catalog. Scope is checked again on execution.
 const catalog = {
+  nano:['编辑文本文件','Edit a text file','nano diary.txt'],
   echo:['输出文字或变量','Print text or a variable','echo hello world','echo $SHELL'],
   pwd:['显示当前目录的路径','Show the current directory','pwd'],
   ls:['列出文件和目录，-a 显示隐藏文件','List files, including hidden files with -a','ls','ls -a ~','ls -l ~/notes'],

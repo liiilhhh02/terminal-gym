@@ -65,7 +65,7 @@ for(const mode of ['zsh','bash']){
   assert(shell.run('tldr '+k,true,mode,'zh').out.includes(catalog[k][0]))
   for(const example of catalog[k].slice(2)){
    assert(page.includes(example))
-   if(!['history','clear','help','bash','zsh'].includes(k))run(example)
+   if(!['nano','history','clear','help','bash','zsh'].includes(k))run(example)
   }
  }
  console.log('✓',mode,keys.length,'entries')
@@ -105,3 +105,9 @@ assert(line('man ls').includes('-a'))
 assert.equal(line('cat pets.txt | grep cat > cats && wc -l cats'),'2 cats')
 assert.throws(()=>line('echo bad > notes'))
 console.log('✓ v0.2')
+const play=createShell()
+assert.equal(play.file('notes'),null)
+assert.equal(play.file('new.txt','a\nb\n'),'a\nb\n')
+assert.equal(play.run('cat new.txt').out,'a\nb')
+assert(play.run('tldr nano').out.includes('nano diary.txt'))
+console.log('✓ v0.3')

@@ -70,3 +70,8 @@ h1 a:hover{color:var(--a)}
 #extra button{display:block;text-align:left;color:var(--a);overflow-wrap:anywhere}
 #version{font:13px monospace;color:var(--dim);margin-left:auto}
 .directory{color:#63c8ff;font-weight:600}
+#play{margin-left:auto}
+#terminal.free #screen{min-height:48vh}
+#body textarea{width:100%;height:36vh;resize:vertical;background:#0b1014;color:inherit;font:inherit;padding:10px;border:1px solid #398389}
+#body textarea+button{color:var(--a)}
+#heading{overflow-wrap:anywhere}

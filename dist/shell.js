@@ -347,6 +347,12 @@ function createShell(level=0){
   }
   return {cmd,raw:out,failed:cmd==='grep'&&!out,out:out.replace(/\n$/,''),trace,cwd,fs}
  }
- return {run,complete,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
+ function file(name,content){
+  const dest=path(name)
+  if(!name||name.endsWith('/')||fs.get(dest)===null||fs.get(path(dest+'/..'))!==null)return null
+  if(content!==undefined)fs.set(dest,content)
+  return fs.get(dest)||''
+ }
+ return {run,complete,file,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
 }
 if(typeof module!=='undefined')module.exports={createShell,home,roster,night}
