@@ -1,10 +1,15 @@
 const assert=require('node:assert/strict')
 const {createShell}=require('./dist/shell')
 const levels=require('./dist/levels')
-for(const [title,,,answer,check] of levels){
- const s=createShell()
+function solve(shell,answer,mode,lang){
+ let result
+ for(const line of answer.split('\n'))result=shell.run(line,false,mode,lang)
+ return result
+}
+for(const [i,[title,,,answer,check]] of levels.entries()){
+ const s=createShell(i)
  assert(!check(s.run('whoami')),title)
- assert(check(s.run(answer)),title)
+ assert(check(solve(s,answer)),title)
  console.log('✓',title)
 }
 const s=createShell()
@@ -31,7 +36,7 @@ const englishLevels=vm.runInNewContext(read("locale")+"\n;englishLevels")
 assert.equal(englishLevels.length,levels.length)
 for(const [i,level] of levels.entries()){
  assert(englishLevels[i].every(s=>s.length&&!/[一-龥]/.test(s)))
- assert(level[4](createShell().run(level[3],false,'bash','en')))
+ assert(level[4](solve(createShell(i),level[3],'bash','en')))
 }
 assert.throws(()=>s.run('oops',false,'bash','en'),/Unknown command/)
 assert.throws(()=>s.run('oops'),/未识别命令/)

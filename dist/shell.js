@@ -1,7 +1,14 @@
+const roster='cat Luna\ndog Max\ncat Milo\nbird Sky\ndog Pip\n'
+const night='18:00 OPEN\n19:00 FEED Luna\n20:00 FEED Max\n21:00 CLOSE\n'
 const home='/home/guest'
 const {available,shortHelp}=typeof module!=='undefined'?require('./catalog'):gymCatalog
-function createShell(){
+function createShell(level=0){
  const fs=new Map([['/',null],['/home',null],[home,null],[home+'/notes',null],[home+'/notes/todo.txt','read\nwalk\ncode\n'],[home+'/hello.txt','Hello, guest!\n'],[home+'/.secret','Keep going!\n'],[home+'/pets.txt','cat Luna\ndog Max\ncat Milo\nbird Sky\n']])
+ if(level>=10){
+  fs.set(home+'/shelter',null)
+  fs.set(home+'/shelter/arrivals.txt',roster)
+  fs.set(home+'/shelter/night.log',night)
+ }
  const stack=[]
  let cwd=home
  function path(p='.'){
@@ -211,6 +218,7 @@ function createShell(){
      const all=flags.includes('a'),params=args.filter(a=>!a.startsWith('-'))
      if(params.length>1)throw Error(msg('示例：ls -a notes','Example: ls -a notes'))
      const d=path(params[0])
+     trace.at(-1).directory=d
      if(!fs.has(d))throw Error(msg('找不到路径。可使用 ls 或 ls -a。','Path not found. Try ls or ls -a.'))
      const folder=fs.get(d)===null
      const entries=folder?[...(all?['.','..']:[]),...names(d).filter(n=>all||!n.startsWith('.'))]:params
@@ -266,4 +274,4 @@ function createShell(){
  }
  return {run,complete,get cwd(){return cwd}}
 }
-if(typeof module!=='undefined')module.exports={createShell,home}
+if(typeof module!=='undefined')module.exports={createShell,home,roster,night}
