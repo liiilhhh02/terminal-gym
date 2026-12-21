@@ -11,7 +11,17 @@ const sprites=[
  '/.oooo/oyyyyyyyyyy/oyyyyyyyyyyo/oooooooooooo/oyyyyyygggyo/oyyyyyygggyo/oyyyyggggggg/oyyyyggggggg/ooooooogggo/.......ggg',
  '.........rr/........rwr/.......bbr/......yyb/.....yoy/....yoy/...yoy/..yoy/.wwy/.w/ggggggggggg',
  '...cccc/...cwwcc/.cc....cc/.cw....cc/.cc....cc/.cc....cc/..cc..cc/....cccrr/........rr/.........rr/..........rr',
- '.yyyyyyyyyy/.ywwyyyyyyy/yyyyyyyyyyyy/y.yy.yyyy.yy/y.yyyyyyy.yy/.yyyyyyyyyy/...yyyyyy/.....oo/.....yy/....yyyy/...oooooo'
+ '.yyyyyyyyyy/.ywwyyyyyyy/yyyyyyyyyyyy/y.yy.yyyy.yy/y.yyyyyyy.yy/.yyyyyyyyyy/...yyyyyy/.....oo/.....yy/....yyyy/...oooooo',
+ '....rrr/...rrrrr/..rrrrrrr/.rrrrrrrrr/rrrrrrrrrrr/.wwwwwwwww/.wwwwywwww/.wwbbbbbww/.wwwwywwww/.wwwyyywww/.wwwyyywww',
+ '...yyy/..yyyyy/.yy...yy/.yy...yy/.yy...yy/.yy...yyyyyy/.yyyyyyyyyyy/..yyyyyyyyyy/.......yy.yy/.......yy.yy',
+ '.gggggggggg/.gggggggggg/.gg......gg/.gg..gg..gg/.gg.gggg.gg/.gg..gg..gg/.gg..gg..gg/.gg..gg..gg/.gggggggggg/.gggggggggg',
+ '.bbbbbbbbbb/.bbbbbbbbbb/.bb..bb..bb/.bb..bb..bb/.bb..bb..bb/.bb.bbbb.bb/.bb..bb..bb/.bb......bb/.bbbbbbbbbb/.bbbbbbbbbb',
+ '/...oo..oo/...oo..oo/.oo......oo/.oo..oo..oo/....oooo/...oooooo/..oooooooo/..oooooooo/...oo..oo',
+ '/.wwwwwwwwww/.wggggggggw/.wwwwwwwwww/.wggggggggw/.wwwwwwwwww/.wggggggggw/.wwwwwwwwww/.wggggggggw/.wwwwwwwwww',
+ '/..cc...pp/..cc...pp/.cccc..pp/cccccc.pp/..cc...pp/..cc.pppppp/..cc..pppp/..cc...pp/..cc...pp',
+ '..wwwwwww/..wbbbbbw/..wwwwwww/..wbbbwwwwww/..wwwwwggggw/..wbbbwwwwww/..wwwwwggggw/.....wwwwwww/.....wgggggw/.....wwwwwww',
+ '/.ooooo/oyyyyyyyyyyy/oyyyyyyyyyyo/oooooooooooo/oyyyyyyyyyyo/oyybbbbbbbyo/oyybbbbbbbyo/oyyyyyyyyyyo/oooooooooooo',
+ '/..rrr..rrr/.rrrrrrrrrr/rrrrrrrrrrrr/rrrwwwwwwrrr/rrrwrwwrwrrr/.rrwwwwwwrr/..rrrrrrrr/...rrrrrr/....rrrr/.....rr'
 ]
 function icon(i){
  const c=document.createElement('canvas');c.width=c.height=12
@@ -33,8 +43,21 @@ const commands=()=>gymCatalog.available(state.mode,state.aliases)
 function button(text,fn){
  const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b
 }
+const chapters=[['入门','Basics'],['救助站值班','Shelter shift']]
 function rail(){
- $('levels').replaceChildren(...levels.map((_,i)=>{
+ const chapter=Math.floor(state.level/10)
+ $('chapters').replaceChildren(...chapters.map((names,index)=>{
+  const b=button(t(...names),()=>{
+   if(index===chapter)return
+   const first=index*10
+   const next=levels.slice(first,first+10).findIndex((_,n)=>!state.done.includes(first+n))
+   start(first+Math.max(next,0))
+  })
+  b.setAttribute('aria-pressed',String(index===chapter))
+  return b
+ }))
+ $('levels').replaceChildren(...levels.slice(chapter*10,chapter*10+10).map((_,n)=>{
+  const i=chapter*10+n
   const [name]=copy(i)
   const b=button('',()=>start(i));b.title=(i+1)+' · '+name;b.setAttribute('aria-label',b.title)
   b.classList.toggle('done',state.done.includes(i));b.classList.toggle('active',state.level===i)
@@ -43,7 +66,7 @@ function rail(){
  $('progress').textContent=state.done.length+' / '+levels.length
 }
 function start(i){
- state.level=i;save();rail();shell=createShell();won=false
+ state.level=i;save();rail();shell=createShell(i);won=false
  renderTask(i)
  $('extra').replaceChildren();$('log').replaceChildren();$('success').hidden=true
  cursor=historyList.length;fill('');promptLine()
@@ -70,7 +93,7 @@ $('lang').onclick=()=>{
  if($('extra').querySelector('button')){$('extra').replaceChildren();$('answer').click()}
  else if($('extra').textContent)$('extra').textContent=copy(state.level)[2]
  if(won)showSuccess()
- $('choices').replaceChildren()
+ dismiss()
  input.focus()
 }
 function promptLine(){
@@ -84,7 +107,7 @@ function span(text,cls){const s=document.createElement('span');s.textContent=tex
 function paint(){
  const v=input.value,first=v.trimStart().split(/\s/)[0]
  ghost=''
- if(v&&isZ()&&state.suggest){
+ if(!menu&&v&&isZ()&&state.suggest){
   const keys=commands()
   const match=[...historyList].reverse().concat(keys).find(h=>h.startsWith(v)&&h!==v&&keys.includes(h.split(/\s+/)[0]))
   if(match)ghost=match.slice(v.length)
@@ -94,8 +117,8 @@ function paint(){
  $('paint').style.left=-input.scrollLeft+'px'
 }
 input.placeholder=' '
-function fill(v){input.value=v;$('choices').replaceChildren();input.focus();input.setSelectionRange(v.length,v.length);paint()}
-input.oninput=()=>{cursor=historyList.length;$('choices').replaceChildren();paint()}
+function fill(v){input.value=v;dismiss();input.focus();input.setSelectionRange(v.length,v.length);paint()}
+input.oninput=()=>{cursor=historyList.length;dismiss();paint()}
 input.onscroll=paint
 function log(text,cls=''){
  $('log').append(span(text+'\n',cls));$('log').scrollTop=$('log').scrollHeight
@@ -129,15 +152,58 @@ function run(){
  }catch(e){log(e.message,'bad')}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
-function complete(){
- const pos=input.selectionStart,front=input.value.slice(0,pos),tail=input.value.slice(pos)
- const list=shell.complete(front,commands()),base=front.replace(/[^\s|]*$/,'')
- const choose=s=>{fill(base+s+tail);input.setSelectionRange(base.length+s.length,base.length+s.length)}
- if(list.length===1)return choose(list[0])
- $('choices').replaceChildren(...list.map(s=>button(s,()=>choose(s))))
- if(!list.length)$('choices').textContent=t('没有匹配项，试试 help。','No matches. Try help.')
- input.focus()
+// Keep the original prefix and suffix until the user edits or accepts a match.
+let menu=null
+function dismiss(){
+ menu=null
+ $('choices').replaceChildren()
+ input.removeAttribute('aria-activedescendant')
+ input.setAttribute('aria-expanded','false')
 }
+function preview(index){
+ const m=menu
+ m.index=(index+m.items.length)%m.items.length
+ const item=m.items[m.index]
+ const value=m.base+item
+ input.value=value+m.tail
+ input.focus()
+ input.setSelectionRange(value.length,value.length)
+ m.nodes.forEach((node,i)=>node.setAttribute('aria-selected',String(i===m.index)))
+ const selected=m.nodes[m.index]
+ input.setAttribute('aria-activedescendant',selected.id)
+ selected.scrollIntoView({block:'nearest'})
+ paint()
+}
+function complete(step=1){
+ if(menu)return preview(menu.index+step)
+ const pos=input.selectionStart,front=input.value.slice(0,pos)
+ const tail=input.value.slice(input.selectionEnd)
+ const items=shell.complete(front,commands()).map(s=>/^\s/.test(tail)?s.trimEnd():s)
+ const base=front.replace(/[^\s|]*$/,'')
+ if(items.length===1){
+  const prefix=base+items[0]
+  fill(prefix+tail)
+  input.setSelectionRange(prefix.length,prefix.length)
+  return
+ }
+ if(!items.length){
+  $('choices').textContent=t('没有匹配项，试试 help。','No matches. Try help.')
+  input.focus()
+  return
+ }
+ const nodes=items.map((s,i)=>{
+  const b=button(s,()=>{preview(i);dismiss();paint()})
+  b.id='choice-'+i
+  b.tabIndex=-1
+  b.setAttribute('role','option')
+  return b
+ })
+ menu={items,nodes,base,tail,original:input.value,pos,end:input.selectionEnd}
+ $('choices').replaceChildren(...nodes)
+ input.setAttribute('aria-expanded','true')
+ preview(step<0?items.length-1:0)
+}
+input.onclick=()=>{if(menu){dismiss();paint()}}
 function recall(d){
  if(cursor===historyList.length)draft=input.value
  cursor=Math.max(0,Math.min(historyList.length,cursor+d))
@@ -146,7 +212,21 @@ function recall(d){
 input.onkeydown=e=>{
  if(e.isComposing)return
  const k=e.key
- if(k==='Tab'&&!e.shiftKey){e.preventDefault();complete()}
+ if(k==='Tab'&&(!e.shiftKey||menu)){
+  e.preventDefault();complete(e.shiftKey?-1:1);return
+ }
+ if(menu&&k==='Escape'){
+  e.preventDefault()
+  const {original,pos,end}=menu
+  fill(original);input.setSelectionRange(pos,end);return
+ }
+ if(menu&&k==='/'&&input.value[input.selectionStart-1]==='/'){
+  e.preventDefault();dismiss();complete();return
+ }
+ if(menu&&['ArrowLeft','ArrowRight','Home','End',' '].includes(k)){
+  if(k==='ArrowRight'||(k===' '&&input.value[input.selectionStart-1]===' '))e.preventDefault()
+  dismiss();paint();return
+ }
  if(k==='ArrowRight'&&ghost&&input.selectionStart===input.value.length){e.preventDefault();fill(input.value+ghost)}
  if(k==='ArrowUp'||k==='ArrowDown'){e.preventDefault();recall(k==='ArrowUp'?-1:1)}
  if(e.ctrlKey&&['a','e','l','u'].includes(k)){
@@ -155,12 +235,12 @@ input.onkeydown=e=>{
   else if(k==='u')fill('')
   else{const pos=k==='a'?0:input.value.length;input.setSelectionRange(pos,pos)}
  }
- if(k==='Escape')$('choices').replaceChildren()
+ if(k==='Escape')dismiss()
 }
 function change(mode){state.mode=mode;save();promptLine();fill(input.value)}
 for(const m of ['zsh','bash'])$(m).onclick=()=>change(m)
 $('screen').onclick=e=>{if(e.target.tagName!=='BUTTON'&&!getSelection().toString())input.focus()}
-$('tab').onclick=complete;$('accept').onclick=()=>fill(input.value+ghost)
+$('tab').onclick=()=>complete();$('accept').onclick=()=>fill(input.value+ghost)
 $('prev').onclick=()=>recall(-1);$('enter').onclick=run
 $('reset').onclick=()=>start(state.level)
 $('clear').onclick=()=>{$('log').replaceChildren();input.focus()}
@@ -168,7 +248,7 @@ $('hint').onclick=()=>{const el=$('extra');el.textContent=el.textContent===copy(
 $('answer').onclick=()=>{
  const el=$('extra'),answer=levels[state.level][3]
  if(el.querySelector('button'))el.replaceChildren()
- else el.replaceChildren(t('初始目录下的解法　','From home: '),button(answer+t('　[填入]',' [Insert]'),()=>fill(answer)))
+ else el.replaceChildren(t('初始目录下的解法　','From home: '),...answer.split('\n').map(line=>button(line+t('　[填入]',' [Insert]'),()=>fill(line))))
  input.focus()
 }
 function pop(name){$('heading').textContent=name;$('body').replaceChildren();dialog.showModal()}

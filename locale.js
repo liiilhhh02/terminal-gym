@@ -8,12 +8,22 @@ const englishLevels=[
  ['Create a folder','Make a directory called <code>studio</code> in your home directory.','The short form of “make directory” is mkdir.'],
  ['Your first file','Create an empty file called <code>diary.txt</code> in your home directory.','The touch command creates a file if it does not exist.'],
  ['Find the cats','Show the lines in <code>pets.txt</code> that contain <code>cat</code>.','Use grep followed by the search term and file name.'],
- ['Connect two commands','Use a pipe <code>|</code> to count the lines containing <code>cat</code> in <code>pets.txt</code>.','Filter with grep on the left, then count with wc -l on the right.']
+ ['Connect two commands','Use a pipe <code>|</code> to count the lines containing <code>cat</code> in <code>pets.txt</code>.','Filter with grep on the left, then count with wc -l on the right.'],
+ ['Start your shift','Use <code>tree</code> to see the records in <code>shelter</code>.','Give tree a directory name.'],
+ ['Find the log','Starting at home, use <code>find</code> to locate files ending in <code>.log</code>.','Use -name with a quoted pattern. An asterisk matches any sequence of characters.'],
+ ['First arrivals','Show only the first two lines of <code>shelter/arrivals.txt</code>.','Use head -n followed by the line count.'],
+ ['Closing time','Show only the last line of <code>shelter/night.log</code>.','Use tail -n to read from the end.'],
+ ['Dinner check','Show every line containing <code>FEED</code> in <code>shelter/night.log</code>.','Search for FEED with grep.'],
+ ['Make name tags','Extract the second column of <code>shelter/arrivals.txt</code> in arrival order.','Use cut with -d " " to split on spaces and -f 2 for the second field.'],
+ ['Assign rooms','Take the first column of <code>shelter/arrivals.txt</code>. List each species once in alphabetical order.','Pipe cut into sort -u, or sort followed by uniq.'],
+ ['Back up the roster','Copy <code>shelter/arrivals.txt</code> to <code>backup.txt</code> in your home directory. Keep the original.','Give cp the source path, then the destination.'],
+ ['Archive the log','Create <code>archive</code> in your home directory and move <code>shelter/night.log</code> into it.','Run mkdir first, then mv.'],
+ ['Hand over the keys','Create <code>handoff</code> at home. Copy both shelter records into it, keeping the originals. Finish by checking the new folder with <code>ls</code>.','Run mkdir, cp twice, then ls. Press Enter after each command.']
 ]
 const labels={
  guide:['搜索命令','Search'],prefs:['插件设置','Plugins'],lang:['English','中文'],
  hint:['提示','Hint'],answer:['查看解法','Solution'],clear:['清屏','Clear'],reset:['重置本关','Reset'],
  run:['运行 ↵','Run ↵'],local:['本地模拟终端','Local shell simulator'],
- tab:['补全','Complete'],accept:['接受建议','Accept suggestion'],prev:['历史命令','History'],enter:['运行','Run']
+ tab:['补全 / 轮选','Complete / cycle'],accept:['接受建议','Accept suggestion'],prev:['历史命令','History'],enter:['运行','Run']
 }
 const plugins={suggest:'zsh-autosuggestions',colors:'zsh-syntax-highlighting',aliases:'common-aliases'}
