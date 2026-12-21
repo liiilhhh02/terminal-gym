@@ -29,7 +29,7 @@ let shell,won,ghost='',cursor=0,draft='',historyList=[]
 const t=(zh,en)=>state.lang==='en'?en:zh
 const copy=i=>t(levels,englishLevels)[i]
 const isZ=()=>state.mode==='zsh'
-const commands=()=>Object.keys(docs).concat(isZ()&&state.aliases?['la','..']:[])
+const commands=()=>gymCatalog.available(state.mode,state.aliases)
 function button(text,fn){
  const b=document.createElement('button');b.textContent=text;b.onclick=fn;return b
 }
@@ -85,7 +85,8 @@ function paint(){
  const v=input.value,first=v.trimStart().split(/\s/)[0]
  ghost=''
  if(v&&isZ()&&state.suggest){
-  const match=[...historyList].reverse().concat(commands()).find(h=>h.startsWith(v)&&h!==v)
+  const keys=commands()
+  const match=[...historyList].reverse().concat(keys).find(h=>h.startsWith(v)&&h!==v&&keys.includes(h.split(/\s+/)[0]))
   if(match)ghost=match.slice(v.length)
  }
  const end=v.indexOf(first)+first.length
@@ -111,7 +112,7 @@ function run(){
  if(!line){input.focus();return}
  historyList.push(line);cursor=historyList.length;fill('')
  log($('prompt').textContent+' '+line,'good')
- if(line==='help')return guide()
+ if(/^help(?:\s|$)/.test(line))return guide(line.slice(4).trim())
  if(line==='clear')return $('log').replaceChildren()
  if(line==='history')return log(historyList.map((l,i)=>i+1+'  '+l).join('\n'))
  if(['bash','zsh'].includes(line))return change(line)
@@ -124,7 +125,7 @@ function run(){
    if(!state.done.includes(state.level))state.done.push(state.level)
    save();rail()
    showSuccess()
-  }else if(!won&&state.level===0)log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
+  }else if(!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
  }catch(e){log(e.message,'bad')}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
@@ -171,12 +172,69 @@ $('answer').onclick=()=>{
  input.focus()
 }
 function pop(name){$('heading').textContent=name;$('body').replaceChildren();dialog.showModal()}
-function guide(){
- pop(t(...labels.guide))
- $('body').append(t('点击命令填入终端。每关从独立的主目录开始，操作只影响本页。','Click a command to insert it. Each challenge starts in a fresh simulated home directory.'))
- for(const key of commands())$('body').append(button(key.padEnd(10,' ')+(t(docs,englishDocs)[key]|| (key==='la'?'ls -a':'cd ..')),()=>{dialog.close();fill(key+' ')}))
+function guide(initial=''){
+ pop(state.mode+' / '+t('搜索命令','Search commands'))
+ const field=document.createElement('input'),results=document.createElement('div')
+ field.type='search'
+ field.placeholder=t('输入命令或用途，例如 grep、复制','Command or task, e.g. grep, copy')
+ field.setAttribute('aria-label',field.placeholder)
+ field.autocomplete='off'
+ field.spellcheck=false
+ field.value=initial
+ results.id='matches'
+ results.setAttribute('aria-live','polite')
+ $('body').append(field,results)
+ let selected=0,items=[]
+ function insert(text){dialog.close();fill(text)}
+ function highlight(index){
+  if(!items.length)return
+  selected=(index+items.length)%items.length
+  items.forEach((el,i)=>el.classList.toggle('selected',selected===i))
+  items[selected].scrollIntoView({block:'nearest'})
+ }
+ function update(){
+  const q=field.value.trim(),matches=gymCatalog.searchCatalog(q,commands())
+  results.replaceChildren()
+  items=[]
+  if(!q)return
+  if(!matches.length){
+   results.textContent=t('没有匹配的命令','No matching command')
+   return
+  }
+  for(const k of matches){
+   const [zh,en,...examples]=gymCatalog.catalog[k]
+   const row=button('',()=>insert(k+' '))
+   row.append(span(k,'good'),span(t(zh,en),''))
+   items.push(row)
+   results.append(row)
+   if(k===q.toLowerCase()||matches.length===1){
+    for(const example of examples){
+     const b=button('$ '+example,()=>insert(example))
+     b.className='sample'
+     items.push(b)
+     results.append(b)
+    }
+   }
+  }
+  highlight(0)
+ }
+ field.oninput=update
+ field.onkeydown=e=>{
+  if(e.isComposing)return
+  if(['ArrowDown','ArrowUp','Enter'].includes(e.key)){
+   e.preventDefault()
+   if(e.key==='Enter')items[selected]?.click()
+   else highlight(selected+(e.key==='ArrowDown'?1:-1))
+  }
+ }
+ update();field.focus()
 }
-$('guide').onclick=guide
+$('guide').onclick=()=>guide()
+document.addEventListener('keydown',e=>{
+ if(!dialog.open&&(e.ctrlKey||e.metaKey)&&e.key.toLowerCase()==='k'){
+  e.preventDefault();guide()
+ }
+})
 $('prefs').onclick=()=>{
  if(!isZ())return
  pop(t('zsh 插件设置','zsh plugin settings'))

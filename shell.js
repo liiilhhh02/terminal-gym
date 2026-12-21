@@ -1,9 +1,8 @@
 const home='/home/guest'
-const docs={
- echo:'输出文字',pwd:'显示当前目录',ls:'列出文件，-a 包含隐藏文件',cd:'切换目录，.. 表示上一级',cat:'查看文件内容',mkdir:'创建目录',touch:'创建空文件',grep:'筛选含关键词的行',wc:'统计内容，-l 统计行数',sort:'按行排序',whoami:'显示用户名',history:'显示本次会话历史',clear:'清屏',help:'查看命令手册',zsh:'切换到 zsh',bash:'切换到 bash'
-}
+const {available,shortHelp}=typeof module!=='undefined'?require('./catalog'):gymCatalog
 function createShell(){
  const fs=new Map([['/',null],['/home',null],[home,null],[home+'/notes',null],[home+'/notes/todo.txt','read\nwalk\ncode\n'],[home+'/hello.txt','Hello, guest!\n'],[home+'/.secret','Keep going!\n'],[home+'/pets.txt','cat Luna\ndog Max\ncat Milo\nbird Sky\n']])
+ const stack=[]
  let cwd=home
  function path(p='.'){
   if(p==='~'||p.startsWith('~/'))p=home+p.slice(1)
@@ -20,7 +19,7 @@ function createShell(){
  }
  function complete(line,commands){
   const words=line.split('|').pop().trimStart().split(/\s+/),word=words.pop()
-  if(!words.length)return commands.filter(c=>c.startsWith(word)).map(c=>c+' ')
+  if(!words.length||words.length===1&&['tldr','help','type','whence'].includes(words[0]))return commands.filter(c=>c.startsWith(word)).map(c=>c+' ')
   const prefix=word.slice(0,word.lastIndexOf('/')+1),dir=path(prefix||'.')
   return names(dir).filter(n=>n.startsWith(word.slice(prefix.length))&&(!n.startsWith('.')||word.slice(prefix.length).startsWith('.')))
    .filter(n=>words[0]!=='cd'||fs.get(path(prefix+n))===null)
@@ -28,6 +27,8 @@ function createShell(){
  }
  function run(line,aliases=false,mode='zsh',lang='zh'){
   const msg=(zh,en)=>lang==='en'?en:zh
+  const keys=available(mode,aliases)
+  const vars={HOME:home,USER:'guest',SHELL:'/bin/'+mode,PWD:cwd}
   // Only unquoted pipes separate stages. No JS or system shell is evaluated.
   const stages=[[]]
   let word='',quote='',started=false
@@ -46,6 +47,8 @@ function createShell(){
   const trace=[]
   for(const stage of stages){
    ;[cmd,...args]=stage
+   if(!keys.includes(cmd))throw Error(msg('未识别命令：'+cmd+'，输入 help 搜索。','Unknown command: '+cmd+'. Try help.'))
+   const usage=()=>{throw Error(shortHelp(cmd,lang))}
    if(aliases&&cmd==='la'){cmd='ls';args.unshift('-a')}
    if(aliases&&cmd==='..'){cmd='cd';args.unshift('..')}
    const p=path(args[0]||'.')
@@ -58,19 +61,164 @@ function createShell(){
    }
    const lines=s=>s?s.replace(/\n$/,'').split('\n'):[]
    const join=a=>a.length?a.join('\n')+'\n':''
-   if(['cd','touch','mkdir'].includes(cmd)&&stages.length>1)throw Error(msg('请单独运行目录或文件操作。','Run file and directory changes separately.'))
+   if(['cd','touch','mkdir','cp','mv','rm','rmdir','pushd','popd'].includes(cmd)&&stages.length>1)throw Error(msg('请单独运行目录或文件操作。','Run file and directory changes separately.'))
    if(['pwd','whoami'].includes(cmd)&&args.length)throw Error(msg(cmd+' 无需参数。',cmd+' takes no arguments.'))
-   if(['cd','touch','mkdir','sort'].includes(cmd)&&args.length>1)throw Error(msg('这里一次只支持一个路径。','Use one path at a time.'))
+   if(['cd','touch','mkdir'].includes(cmd)&&args.length>1)throw Error(msg('这里一次只支持一个路径。','Use one path at a time.'))
    switch(cmd){
+    case 'tldr':{
+     if(args.length>1)usage()
+     if(!args.length){out=shortHelp('tldr',lang);break}
+     if(!keys.includes(args[0]))throw Error(msg('当前终端没有这条命令：','Unavailable in this shell: ')+args[0])
+     out=shortHelp(args[0],lang);break
+    }
+    case 'pushd':case 'popd':case 'dirs':{
+     if(cmd==='pushd'){
+      if(args.length!==1||fs.get(p)!==null)usage()
+      stack.push(cwd);cwd=p
+     }else if(cmd==='popd'){
+      if(!stack.length)throw Error(msg('目录栈为空。','Directory stack is empty.'))
+      cwd=stack.pop()
+     }
+     out=[cwd,...stack.slice().reverse()].join(' ');break
+    }
+    case 'cp':case 'mv':{
+     if(args.length!==2||typeof fs.get(p)!=='string'||!args[1])usage()
+     let dest=path(args[1])
+     if(fs.get(dest)===null)dest=path(dest+'/'+p.split('/').pop())
+     else if(args[1].endsWith('/'))usage()
+     if(fs.get(path(dest+'/..'))!==null||fs.get(dest)===null||dest===p)usage()
+     fs.set(dest,fs.get(p))
+     if(cmd==='mv')fs.delete(p)
+     out='';break
+    }
+    case 'rmdir':case 'rm':
+     if(args.length!==1||!fs.has(p))usage()
+     if(cmd==='rm'?fs.get(p)===null:fs.get(p)!==null||names(p).length||[cwd,home,'/',...stack].includes(p))
+      throw Error(msg('rm 只删除文件，rmdir 只删除未使用的空目录。','Use rm for files and rmdir for unused empty directories.'))
+     fs.delete(p);out='';break
+    case 'tree':case 'find':{
+     const opts=[...args],root=opts[0]&&!opts[0].startsWith('-')?opts.shift():'.'
+     const dir=path(root)
+     if(fs.get(dir)!==null||opts.length&&(cmd==='tree'||opts.length!==2||
+       !['-name','-type'].includes(opts[0])||opts[0]==='-type'&&!['d','f'].includes(opts[1])))usage()
+     const matches=(name,isDir)=>{
+      if(!opts.length)return true
+      if(opts[0]==='-type')return opts[1]===(isDir?'d':'f')
+      const pattern=opts[1]
+      // Wildcards are matched literally except * and ?, with no regex evaluation.
+      let i=0,j=0,star=-1,mark=0
+      while(i<name.length){
+       if(pattern[j]==='*'){star=j++;mark=i}
+       else if(pattern[j]==='?'||pattern[j]===name[i]){i++;j++}
+       else if(star>=0){i=++mark;j=star+1}
+       else return false
+      }
+      return !pattern.slice(j).replaceAll('*','')
+     }
+     const rows=[]
+     function walk(d,label,prefix){
+      const entries=names(d).filter(n=>cmd==='find'||!n.startsWith('.'))
+      entries.forEach((n,i)=>{
+       const child=path(d+'/'+n),folder=fs.get(child)===null,last=i===entries.length-1
+       const next=label.replace(/\/$/,'')+'/'+n
+       if(cmd==='tree')rows.push(prefix+(last?'└── ':'├── ')+n)
+       else if(matches(n,folder))rows.push(next)
+       if(folder)walk(child,next,prefix+(last?'    ':'│   '))
+      })
+     }
+     const label=root.replace(/^~(?=\/|$)/,home)
+     if(matches(dir.split('/').pop(),true))rows.push(label)
+     walk(dir,label,'');out=join(rows);break
+    }
+    case 'head':case 'tail':{
+     const options=[...args]
+     let n=10
+     if(options[0]==='-n'){options.shift();n=Number(options.shift())}
+     else if(/^-\d+$/.test(options[0]))n=Number(options.shift().slice(1))
+     if(!Number.isInteger(n)||n<0||options.length>1)usage()
+     const rows=lines(read(options[0]))
+     out=join(cmd==='head'?rows.slice(0,n):n?rows.slice(-n):[]);break
+    }
+    case 'cut':{
+     let sep='\t',field
+     const a=[...args]
+     while(a[0]?.startsWith('-')){
+      const flag=a.shift(),value=flag.slice(2)||a.shift()
+      if(flag[1]==='d')sep=value
+      else if(flag[1]==='f')field=Number(value)
+      else usage()
+     }
+     if(sep?.length!==1||!Number.isInteger(field)||field<1||a.length>1)usage()
+     out=join(lines(read(a[0])).map(l=>l.includes(sep)?l.split(sep)[field-1]||'':l));break
+    }
+    case 'uniq':{
+     const count=args[0]==='-c',rows=[]
+     if(args.length>Number(count)+1)usage()
+     for(const l of lines(read(args[Number(count)]))){
+      if(rows.at(-1)?.text===l)rows.at(-1).n++
+      else rows.push({text:l,n:1})
+     }
+     out=join(rows.map(r=>(count?String(r.n).padStart(7)+' ':'')+r.text));break
+    }
+    case 'tr':{
+     if(args.length!==2||!args[0]||!args[1])usage()
+     const expand=s=>s==='a-z'?'abcdefghijklmnopqrstuvwxyz':s==='A-Z'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':s
+     const [from,to]=args.map(expand)
+     out=Array.from(read(),c=>from.includes(c)?to[Math.min(from.indexOf(c),to.length-1)]:c).join('');break
+    }
+    case 'rev':out=join(lines(read(args[0])).map(l=>[...l].reverse().join('')));break
+    case 'dirname':case 'basename':case 'realpath':{
+     if(args.length!==1)usage()
+     const name=args[0].replace(/^~(?=\/|$)/,home).replace(/\/+$/,'')||'/'
+     out=cmd==='realpath'?p:cmd==='basename'?name.split('/').pop()||'/':name.includes('/')?name.slice(0,name.lastIndexOf('/'))||'/':'.'
+     break
+    }
+    case 'date':{
+     const d=new Date()
+     if(args.length&&args[0]!=='+%F')usage()
+     out=args.length?[d.getFullYear(),d.getMonth()+1,d.getDate()].map(x=>String(x).padStart(2,'0')).join('-'):d.toString()
+     break
+    }
+    case 'env':case 'printenv':
+     if(cmd==='env'&&args.length)usage()
+     out=join(args.length?args.filter(k=>Object.hasOwn(vars,k)).map(k=>vars[k]):Object.entries(vars).map(([k,v])=>k+'='+v));break
+    case 'hostname':out='gym';break
+    case 'alias':out=keys.includes('la')?"alias la='ls -a'\nalias ..='cd ..'":'';break
+    case 'type':case 'whence':{
+     if(!args.length||args.some(k=>!keys.includes(k)))usage()
+     out=join(args.map(k=>{
+      if(k==='la'||k==='..')return k+' = '+(k==='la'?'ls -a':'cd ..')
+      const builtin='cd pwd echo print whence shopt compgen setopt pushd popd dirs history alias help type'.split(' ').includes(k)
+      return cmd==='whence'?(builtin?k:'/usr/bin/'+k):k+' is '+(builtin?'a shell builtin':'/usr/bin/'+k)
+     }));break
+    }
+    case 'seq':{
+     const start=args.length===1?1:Number(args[0]),end=Number(args.at(-1))
+     if(args.length>2||![start,end].every(Number.isSafeInteger)||end-start>999)usage()
+     out=join(Array.from({length:Math.max(0,end-start+1)},(_,i)=>start+i));break
+    }
+    case 'compgen':
+     if(args[0]!=='-c'||args.length>2)usage()
+     out=join(keys.filter(k=>k.startsWith(args[1]||'')));break
+    case 'shopt':if(args.length)usage();out='cmdhist   on\ndotglob   off';break
+    case 'setopt':if(args.length)usage();out='interactive\nmonitor';break
     case 'pwd':out=cwd+'\n';break
     case 'whoami':out='guest\n';break
-    case 'echo':out=args.map(a=>a==='$SHELL'?'/bin/'+mode:a).join(' ')+'\n';break
+    case 'print':case 'echo':out=args.map(a=>a.startsWith('$')&&Object.hasOwn(vars,a.slice(1))?vars[a.slice(1)]:a).join(' ')+'\n';break
     case 'ls':{
-     const all=args.includes('-a'),params=args.filter(a=>a!=='-a')
+     const flags=args.filter(a=>a.startsWith('-')).join('').replaceAll('-','')
+     if(/[^al1]/.test(flags))usage()
+     const all=flags.includes('a'),params=args.filter(a=>!a.startsWith('-'))
      if(params.length>1)throw Error(msg('示例：ls -a notes','Example: ls -a notes'))
      const d=path(params[0])
      if(!fs.has(d))throw Error(msg('找不到路径。可使用 ls 或 ls -a。','Path not found. Try ls or ls -a.'))
-     out=fs.get(d)===null?join([...(all?['.','..']:[]),...names(d).filter(n=>all||!n.startsWith('.'))]):params[0]+'\n'
+     const folder=fs.get(d)===null
+     const entries=folder?[...(all?['.','..']:[]),...names(d).filter(n=>all||!n.startsWith('.'))]:params
+     out=join(entries.map(n=>{
+      if(!flags.includes('l'))return n
+      const data=fs.get(folder?path(d+'/'+n):d)
+      return (data===null?'drwxr-xr-x':'-rw-r--r--')+'  1 guest guest  '+new TextEncoder().encode(data||'').length+'  '+n
+     }))
      break
     }
     case 'cd':{
@@ -85,13 +233,30 @@ function createShell(){
      if(!fs.has(p))fs.set(p,cmd==='mkdir'?null:'')
      out='';break
     case 'cat':out=args.length?args.map(read).join(''):read();break
-    case 'grep':
-     if(args.length<1||args.length>2)throw Error(msg('示例：grep cat pets.txt','Example: grep cat pets.txt'))
-     out=join(lines(read(args[1])).filter(l=>l.includes(args[0])));break
-    case 'sort':out=join(lines(read(args[0])).sort());break
+    case 'grep':{
+     const a=[...args]
+     const flags=a[0]?.startsWith('-')?a.shift().slice(1):''
+     if(/[^ivnc]/.test(flags)||!a.length||a.length>2)usage()
+     const norm=x=>flags.includes('i')?x.toLowerCase():x
+     const matches=[]
+     lines(read(a[1])).forEach((l,i)=>{
+      if(norm(l).includes(norm(a[0]))!==flags.includes('v'))matches.push((flags.includes('n')?i+1+':':'')+l)
+     })
+     out=flags.includes('c')?String(matches.length):join(matches);break
+    }
+    case 'sort':{
+     const a=[...args],flags=a[0]?.startsWith('-')?a.shift().slice(1):''
+     if(a.length>1||/[^rnu]/.test(flags))usage()
+     let rows=lines(read(a[0])).sort(flags.includes('n')?(a,b)=>Number(a)-Number(b):undefined)
+     if(flags.includes('r'))rows.reverse()
+     out=join(flags.includes('u')?[...new Set(rows)]:rows);break
+    }
     case 'wc':{
-     if(args[0]!=='-l'||args.length>2)throw Error(msg('当前支持 wc -l 统计行数。','Use wc -l to count lines.'))
-     out=String(lines(read(args[1])).length)+(args[1]?' '+args[1]:'')+'\n';break
+     const a=[...args],flags=a[0]?.startsWith('-')?a.shift().slice(1):'lwc'
+     if(a.length>1||/[^lwcm]/.test(flags))usage()
+     const data=read(a[0])
+     const counts={l:lines(data).length,w:data.match(/\S+/g)?.length||0,c:new TextEncoder().encode(data).length,m:[...data].length}
+     out=Object.keys(counts).filter(k=>flags.includes(k)).map(k=>counts[k]).concat(a).join(' ')+'\n';break
     }
     default:throw Error(msg('未识别命令「'+cmd+'」。输入 help 查看支持的命令。','Unknown command: '+cmd+'. Type help to see supported commands.'))
    }
