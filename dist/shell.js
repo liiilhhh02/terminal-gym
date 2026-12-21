@@ -1,16 +1,28 @@
+const letter='To Mina: The last ferry leaves at sunset.\n'
 const roster='cat Luna\ndog Max\ncat Milo\nbird Sky\ndog Pip\n'
 const night='18:00 OPEN\n19:00 FEED Luna\n20:00 FEED Max\n21:00 CLOSE\n'
 const home='/home/guest'
 const {available,shortHelp,manual}=typeof module!=='undefined'?require('./catalog'):gymCatalog
 function createShell(level=0,snapshot=null){
  const fs=new Map([['/',null],['/home',null],[home,null],[home+'/notes',null],[home+'/notes/todo.txt','read\nwalk\ncode\n'],[home+'/hello.txt','Hello, guest!\n'],[home+'/.secret','Keep going!\n'],[home+'/pets.txt','cat Luna\ndog Max\ncat Milo\nbird Sky\n']])
- if(level>=10){
+ if(level>=10&&level<20){
   fs.set(home+'/shelter',null)
   fs.set(home+'/shelter/arrivals.txt',roster)
   if(level===19){
    fs.set(home+'/archive',null)
    fs.set(home+'/archive/night.log',night)
   }else fs.set(home+'/shelter/night.log',night)
+ }
+ // Standalone starting points for skips and resets. A saved workspace
+ // supersedes these defaults during continuous play.
+ if(level>=20){
+  for(const d of ['post','post/pier-7','post/pier-7/box-3'])fs.set(home+'/'+d,null)
+  fs.set(home+'/post/letter.txt',letter)
+  fs.set(home+'/post/routes.txt','Kai hill-5\nMina pier-7\nLin mill-2\n')
+  fs.set(home+'/post/pier-7/.instructions','Leave letter.txt in box-3.\n')
+  if(level>=21)fs.set(home+'/mailbox',null)
+  if(level>=22)fs.set(home+(level>=28?'/post/pier-7/box-3':'/mailbox')+'/letter.txt',letter)
+  if(level>=25)fs.set(home+'/mailbox/route.txt','Mina pier-7\n'+(level>=29?'DELIVERED\n':''))
  }
  const stack=[]
  let cwd=home,previous
@@ -139,6 +151,20 @@ function createShell(level=0,snapshot=null){
   }
   return {...last,out:outputs.join('\n')}
  }
+ function problem(message,tip,action){
+  throw Object.assign(new Error(message),{tip,action})
+ }
+ function pathError(cmd,name,msg){
+  const value=fs.get(path(name))
+  if(value===null)problem(cmd+': '+name+': Is a directory',
+   msg('这是目录。先列出目录里的文件，再读取具体文件。','This is a directory. List its contents, then read a file inside it.'),'ls '+name)
+  if(value!==undefined)problem(cmd+': '+name+': Not a directory',
+   msg('这是文件。cd 只能进入目录，cat 可以查看文件。','This is a file. Use cd for directories and cat to read files.'),'cat '+name)
+  const dir=path(name+'/..')
+  problem(cmd+': '+name+': No such file or directory',
+   msg('当前目录是 '+cwd+'。检查大小写，也可以按 Tab 补全路径。','You are in '+cwd+'. Check capitalization or use Tab to complete the path.'),
+   fs.get(dir)===null?'ls -a '+dir:'pwd')
+ }
  function execute(stages,aliases,mode,lang,msg){
   const keys=available(mode,aliases)
   const vars={HOME:home,USER:'guest',SHELL:'/bin/'+mode,PWD:cwd}
@@ -146,7 +172,12 @@ function createShell(level=0,snapshot=null){
   const trace=[]
   for(const stage of stages){
    ;[cmd,...args]=stage
-   if(!keys.includes(cmd))throw Error(msg('未识别命令：'+cmd+'，输入 help 搜索。','Unknown command: '+cmd+'. Try help.'))
+   if(!keys.includes(cmd)){
+    const likely=keys.find(k=>k.length>1&&cmd.length===k.length&&[...k].filter((c,i)=>cmd[i]!==c).length===1)
+    problem(msg('未识别命令：','Unknown command: ')+cmd,
+     likely?msg('是不是想输入 ','Did you mean ')+likely+'?':msg('按 Ctrl+K 搜索可用命令。','Press Ctrl+K to search commands.'),
+     likely?[likely,...args].join(' '):'help '+cmd)
+   }
    const usage=()=>{throw Error(shortHelp(cmd,lang))}
    if(aliases&&cmd==='la'){cmd='ls';args.unshift('-a')}
    if(aliases&&cmd==='..'){cmd='cd';args.unshift('..')}
@@ -155,7 +186,7 @@ function createShell(level=0,snapshot=null){
    const read=f=>{
     if(f===undefined){if(out===undefined)throw Error(msg('请指定文件名，或通过 | 传入内容。','Specify a file or pipe in text with |.'));return out}
     const data=fs.get(path(f))
-    if(typeof data!=='string')throw Error(msg(f+' 不是可读文件，试试 ls。',f+' is not a readable file. Try ls.'))
+    if(typeof data!=='string')pathError(cmd,f,msg)
     return data
    }
    const lines=s=>s?s.replace(/\n$/,'').split('\n'):[]
@@ -310,7 +341,7 @@ function createShell(level=0,snapshot=null){
      }
      const d=path(params[0])
      trace.at(-1).directory=d
-     if(!fs.has(d))throw Error(msg('找不到路径。可使用 ls 或 ls -a。','Path not found. Try ls or ls -a.'))
+     if(!fs.has(d))pathError(cmd,params[0]||'.',msg)
      const folder=fs.get(d)===null
      const entries=folder?[...(all?['.','..']:[]),...names(d).filter(n=>all||!n.startsWith('.'))]:params
      out=join(entries.map(n=>{
@@ -323,7 +354,8 @@ function createShell(level=0,snapshot=null){
     case 'cd':{
      const back=args[0]==='-'
      const d=back?previous:args.length?p:home
-     if(fs.get(d)!==null)throw Error(msg('找不到目录，输入 ls 查看可用路径。','Directory not found. Use ls to see available paths.'))
+     if(!d)problem('cd: OLDPWD not set',msg('先进入一个目录，再用 cd - 返回。','Visit another directory before returning.'),'cd ~')
+     if(fs.get(d)!==null)pathError(cmd,back?d:args[0],msg)
      previous=cwd;cwd=d;out=back?cwd:'';break
     }
     case 'mkdir':case 'touch':
@@ -373,4 +405,4 @@ function createShell(level=0,snapshot=null){
  }
  return {run,complete,file,snapshot:snapshotOf,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
 }
-if(typeof module!=='undefined')module.exports={createShell,home,roster,night}
+if(typeof module!=='undefined')module.exports={createShell,home,roster,night,letter}

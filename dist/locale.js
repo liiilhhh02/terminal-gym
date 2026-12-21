@@ -18,7 +18,17 @@ const englishLevels=[
  ['Assign rooms','Take the first column of <code>shelter/arrivals.txt</code>. List each species once in alphabetical order.','Pipe cut into sort -u, or sort followed by uniq.'],
  ['Back up the roster','Copy <code>shelter/arrivals.txt</code> to <code>backup.txt</code> in your home directory. Keep the original.','Give cp the source path, then the destination.'],
  ['Archive the log','Create <code>archive</code> in your home directory and move <code>shelter/night.log</code> into it.','Run mkdir first, then mv.'],
- ['Hand over the keys','Create <code>handoff</code> at home. Copy <code>shelter/arrivals.txt</code> and <code>archive/night.log</code> into it, keeping the originals. Finish by checking the new folder with <code>ls</code>.','Run mkdir, cp twice, then ls. Press Enter after each command.']
+ ['Hand over the keys','Create <code>handoff</code> at home. Copy <code>shelter/arrivals.txt</code> and <code>archive/night.log</code> into it, keeping the originals. Finish by checking the new folder with <code>ls</code>.','Run mkdir, cp twice, then ls. Press Enter after each command.'],
+ ['Opening time','Start your first delivery shift. Create <code>mailbox</code> in your home directory.','Use mkdir to make the directory.'],
+ ['Collect the letter','Copy <code>post/letter.txt</code> into <code>mailbox</code>. Leave the original at the counter.','The second argument to cp can be a directory.'],
+ ['A rain-soaked address','The address is smudged. Read <code>mailbox/letter.txt</code> to identify the recipient.','Read the copy with cat.'],
+ ['Look up the address','Find the line for <code>Mina</code> in <code>post/routes.txt</code>.','Use grep with a name and a file path.'],
+ ['Write a delivery slip','Save just the line for Mina in <code>mailbox/route.txt</code>.','Redirect the output of grep with >.'],
+ ['Down at the pier','List everything in <code>post/pier-7</code> to find the hidden instructions.','Use ls -a to include dotfiles.'],
+ ['Read the instructions','Read <code>post/pier-7/.instructions</code>.','Use cat and keep the leading dot.'],
+ ['Box three','Move <code>mailbox/letter.txt</code> into <code>post/pier-7/box-3/</code>.','Move the letter with mv. Do not leave a copy in your bag.'],
+ ['Signed and delivered','Append <code>DELIVERED</code> on a new line in <code>mailbox/route.txt</code>. Keep the original address.','Use >> to append. If you overwrote the address, restore Mina pier-7 first.'],
+ ['The last ferry','Copy the signed slip to <code>post/receipt.txt</code>. Read that copy to confirm delivery before the ferry leaves.','Connect cp and cat with && to run the second command only if the first succeeds.']
 ]
 const labels={
  guide:['搜索命令','Search'],prefs:['插件设置','Plugins'],lang:['English','中文'],

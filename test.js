@@ -123,3 +123,15 @@ assert(levels[19][4](solve(inherited,levels[19][3])))
 assert(!before.run('ls ~').out.includes('handoff'))
 assert.throws(()=>createShell(1,{entries:[]}))
 console.log('✓ v0.4')
+let checkpoint
+for(let i=20;i<30;i++){
+ const game=createShell(i,checkpoint)
+ if(i===20)game.run('touch badge')
+ assert(game.run('ls').out.includes('badge'))
+ assert(levels[i][4](solve(game,levels[i][3])),levels[i][0])
+ checkpoint=JSON.parse(JSON.stringify(game.snapshot(true)))
+}
+assert.throws(()=>term.run('cat notes'),e=>e.action==='ls notes'&&/Is a directory/.test(e.message))
+assert.throws(()=>term.run('cd pets.txt'),e=>e.action==='cat pets.txt')
+assert.throws(()=>term.run('cat missing'),e=>e.action==='ls -a /home/guest')
+console.log('✓ v0.5')

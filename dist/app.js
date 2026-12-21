@@ -21,7 +21,17 @@ const sprites=[
  '/..cc...pp/..cc...pp/.cccc..pp/cccccc.pp/..cc...pp/..cc.pppppp/..cc..pppp/..cc...pp/..cc...pp',
  '..wwwwwww/..wbbbbbw/..wwwwwww/..wbbbwwwwww/..wwwwwggggw/..wbbbwwwwww/..wwwwwggggw/.....wwwwwww/.....wgggggw/.....wwwwwww',
  '/.ooooo/oyyyyyyyyyyy/oyyyyyyyyyyo/oooooooooooo/oyyyyyyyyyyo/oyybbbbbbbyo/oyybbbbbbbyo/oyyyyyyyyyyo/oooooooooooo',
- '/..rrr..rrr/.rrrrrrrrrr/rrrrrrrrrrrr/rrrwwwwwwrrr/rrrwrwwrwrrr/.rrwwwwwwrr/..rrrrrrrr/...rrrrrr/....rrrr/.....rr'
+ '/..rrr..rrr/.rrrrrrrrrr/rrrrrrrrrrrr/rrrwwwwwwrrr/rrrwrwwrwrrr/.rrwwwwwwrr/..rrrrrrrr/...rrrrrr/....rrrr/.....rr',
+ '.....rrr/.....rrr/.....r/..bbbbbbbbb/.bccccccbbc/.bwwwwwcbbc/.bccccccbbc/.bbbbbbbbbb/.....oo/.....oo/.....oo',
+ '/.yyyyyyyyyy/yooyyyyyyooy/yyyooyyooyyy/yyyyyooyyyyy/yyyyyyyyyyyy/yyyyyyyyyyyy/oooooooooooo',
+ '....cc/...cccc/...cccc/..cccccc/.ccwwcccc/.ccwccccc/.cccccccc/..bbbbbb/...bbbb',
+ '/..gggggg/..gwwwwg/..gggggg/..gwwwwg/..gggggg/....oo/....oo/....oo/....oo/..oooooo',
+ '/.wwwwwwww/.wbbbbbwwrr/.wwwwwwrrr/.wbbbbyyy/.wwwwyyyw/.wbboywww/.wwowwwww/.wwwwwwww',
+ '.....r/....rrr/...yyyyy/...ywwwy/...yyyyy/....rrr/....www/...rrrrr/...wwwww/..rrrrrrr/cccccccccccc',
+ '...yyyyy/..yooyyyy/.yo...oyy/.yo...oyy/..yyyyyy/....yy/....yy/....yyyy/....yy/....yyyy',
+ '/.rrrrrrrrrr/.rwwwwwwwwr/.rrrrrrrrrr/.rrrrrrrrrr/.rrrwwwrrrr/.rrrrrwrrrr/.rrrwwwrrrr/.rrrrrwrrrr/.rrrwwwrrrr/.rrrrrrrrrr',
+ '....ggg/...ggggg/...ggggg/....ggg/....ggg/..ggggggg/.ggggggggg/.ooooooooo//.ggggggggg',
+ '.....y/.....yyy/.....y/....www/...wwwww/..wwwwwww/.bbbbbbbbb/rrrrrrrrrrrr/.oooooooooo/..oooooooo/cccccccccccc'
 ]
 function icon(i){
  const c=document.createElement('canvas');c.width=c.height=12
@@ -52,15 +62,16 @@ function restore(key){
  if(workspaces.has(key))return workspaces.get(key)
  try{
   const data=JSON.parse(localStorage.getItem('gym.workspace.'+key))
-  if(data)return createShell(key,data)
+  if(data)return Object.assign(createShell(key,data),{solved:!!data.solved})
  }catch{}
  return null
 }
 function persist(){
  const key=playing?'play':state.level
+ shell.solved=won
  workspaces.set(key,shell)
  try{
-  localStorage.setItem('gym.workspace.'+key,JSON.stringify(shell.snapshot()))
+  localStorage.setItem('gym.workspace.'+key,JSON.stringify({...shell.snapshot(),solved:won}))
   $('storage').hidden=true
  }catch{
   $('storage').hidden=false
@@ -71,7 +82,7 @@ function openLesson(i){
  const saved=restore(i)
  if(saved)return saved
  const prior=i%10!==0&&state.done.includes(i-1)&&restore(i-1)
- return createShell(i,prior?prior.snapshot(true):null)
+ return createShell(i,prior?.solved?prior.snapshot(true):null)
 }
 function togglePlay(){
  dismiss()
@@ -96,7 +107,7 @@ function syncView(){
  $('reset').textContent=playing?t('重置沙盒','Reset sandbox'):t(...labels.reset)
  if(playing)log(t('自由练习 · 输入 help 搜索命令，nano 文件名 编辑文本。','Playground · Try help or nano filename to edit text.'),'ghost')
 }
-const chapters=[['入门','Basics'],['救助站值班','Shelter shift']]
+const chapters=[['入门','Basics'],['救助站值班','Shelter shift'],['小镇邮局','Town post']]
 function rail(){
  const chapter=Math.floor(state.level/10)
  $('chapters').replaceChildren(...chapters.map((names,index)=>{
@@ -124,11 +135,12 @@ function rail(){
  $('progress').textContent=state.done.length+' / '+levels.length
 }
 function start(i,reset=false){
- state.level=i;save();rail();shell=reset?createShell(i):openLesson(i);won=false
+ state.level=i;save();rail();shell=reset?createShell(i):openLesson(i);won=!!shell.solved
  persist()
  renderTask(i)
  $('extra').replaceChildren();$('log').replaceChildren();$('success').hidden=true
  cursor=historyList.length;fill('');promptLine()
+ if(won){showSuccess();input.focus()}
 }
 function renderTask(i){
  const [title,desc]=copy(i)
@@ -182,10 +194,27 @@ input.onscroll=paint
 function log(text,cls=''){
  $('log').append(span(text+'\n',cls));$('log').scrollTop=$('log').scrollHeight
 }
+function reportError(error,line){
+ log(error.message,'bad')
+ const [cmd,arg]=line.split(/\s+/)
+ const action=error.action||''
+ const explanation=error.tip||(
+  /quote|引号/i.test(error.message)?t('左右引号需要成对。用引号把含空格的文字包起来。','Close the quote using the same character that opened it.'):
+  !commands().includes(cmd)?t('检查命令拼写，或按 Ctrl+K 按用途搜索。','Check the spelling or use Ctrl+K to search by task.'):
+  cmd==='mkdir'&&arg?t('同名目录可能已存在。先用 ls 检查，再决定是否需要创建。','Check with ls before creating another directory.'):
+  t('用 man 查看当前模拟终端支持的参数。','Use man to see supported arguments in this simulator.'))
+ const details=document.createElement('details'),summary=document.createElement('summary')
+ summary.textContent=t('为什么？','Why?')
+ details.append(summary,explanation)
+ const suggestion=action||(commands().includes(cmd)?'man '+cmd:'help '+cmd)
+ details.append(button(suggestion,()=>fill(suggestion)))
+ $('log').append(details)
+ $('log').scrollTop=$('log').scrollHeight
+}
 function showSuccess(){
    let next=(state.level+1)%levels.length
    if(state.level===levels.length-1&&state.done.length<levels.length)next=levels.findIndex((_,i)=>!state.done.includes(i))
-   const go=button(state.done.length===levels.length&&next===0?t('从头练习','Start over'):t('下一关','Next'),()=>start(next));go.id='next'
+   const go=button(state.done.length===levels.length&&next===0?t('回到第一关','First lesson'):t('下一关','Next'),()=>start(next));go.id='next'
    $('success').replaceChildren(state.done.length===levels.length?t('✓ 全部完成！ ','✓ All done! '):t('✓ 挑战成功！ ','✓ Challenge complete! '),go)
    $('success').hidden=false;go.focus()
 }
@@ -202,17 +231,18 @@ function run(){
  try{
   const r=shell.run(line,isZ()&&state.aliases,state.mode,state.lang)
   promptLine()
-  if(r.out&&r.cmd==='ls'&&!r.trace.at(-1).args.some(a=>a.startsWith('-')&&a.includes('l'))){
+  if(r.failed&&r.out)log(r.out,'bad')
+  else if(r.out&&r.cmd==='ls'&&!r.trace.at(-1).args.some(a=>a.startsWith('-')&&a.includes('l'))){
    const base=r.trace.at(-1).directory
    for(const name of r.out.split('\n'))log(name,shell.isDir(base?base+'/'+name:name)?'directory':'')
   }else if(r.out)log(r.out)
-  if(!playing&&!won&&levels[state.level][4](r)){
+  if(!playing&&!won&&!r.failed&&levels[state.level][4](r)){
    won=true
    if(!state.done.includes(state.level))state.done.push(state.level)
    save();rail()
    showSuccess()
   }else if(!playing&&!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
- }catch(e){promptLine();log(e.message,'bad')}finally{persist()}
+ }catch(e){promptLine();reportError(e,line)}finally{persist()}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
 // Keep the original prefix and suffix until the user edits or accepts a match.
@@ -307,7 +337,7 @@ input.onkeydown=e=>{
 }
 function change(mode){state.mode=mode;save();promptLine();fill(input.value)}
 for(const m of ['zsh','bash'])$(m).onclick=()=>change(m)
-$('screen').onclick=e=>{if(e.target.tagName!=='BUTTON'&&!getSelection().toString())input.focus()}
+$('screen').onclick=e=>{if(!e.target.closest('button,details')&&!getSelection().toString())input.focus()}
 $('tab').onclick=()=>complete();$('accept').onclick=()=>fill(input.value+ghost)
 $('prev').onclick=()=>recall(-1);$('enter').onclick=run
 $('reset').onclick=()=>{

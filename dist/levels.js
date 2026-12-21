@@ -1,4 +1,4 @@
-const levelsData=typeof module!=='undefined'?require('./shell'):{roster,night}
+const levelsData=typeof module!=='undefined'?require('./shell'):{roster,night,letter}
 const levels=[
  ['你好，终端！','在终端里输出一行文字 <code>hello world</code>。<br>试试 <code>echo</code> 命令，在它后面加一个空格，再写上想说的话。','echo 的意思是「回声」。文字可以用双引号包起来。','echo hello world',r=>r.out==='hello world'],
  ['我在哪里？','显示当前所在目录的完整路径。','print working directory 的三个首字母就是命令。','pwd',r=>r.cmd==='pwd'],
@@ -19,6 +19,16 @@ const levels=[
  ['分配房间','从 <code>shelter/arrivals.txt</code> 提取第一列，按字母排序，每种动物只显示一次。','把 cut 的结果传给 sort -u，或先 sort 再 uniq。','cut -d " " -f 1 shelter/arrivals.txt | sort -u',r=>r.out==='bird\ncat\ndog'&&r.trace.some(x=>x.cmd==='cut')],
  ['备份登记表','把 <code>shelter/arrivals.txt</code> 复制到主目录，命名为 <code>backup.txt</code>。保留原件。','cp 后先写源路径，再写新路径。','cp shelter/arrivals.txt backup.txt',r=>r.fs.get('/home/guest/backup.txt')===levelsData.roster&&r.fs.get('/home/guest/shelter/arrivals.txt')===levelsData.roster],
  ['整理交班日志','在主目录新建 <code>archive</code> 文件夹，再将 <code>shelter/night.log</code> 移入其中。','分两次运行，先 mkdir，再 mv。','mkdir archive\nmv shelter/night.log archive/',r=>r.fs.get('/home/guest/archive/night.log')===levelsData.night&&!r.fs.has('/home/guest/shelter/night.log')],
- ['夜班交接','在主目录新建 <code>handoff</code> 文件夹，复制 <code>shelter/arrivals.txt</code> 和 <code>archive/night.log</code> 进去，保留原件。最后用 <code>ls</code> 核对新目录。','依次用 mkdir、两次 cp 和 ls。每次回车执行一条。','mkdir handoff\ncp shelter/arrivals.txt handoff/\ncp archive/night.log handoff/\nls handoff',r=>r.cmd==='ls'&&r.trace.at(-1).directory==='/home/guest/handoff'&&['shelter','handoff'].every(d=>r.fs.get('/home/guest/'+d+'/arrivals.txt')===levelsData.roster)&&['archive','handoff'].every(d=>r.fs.get('/home/guest/'+d+'/night.log')===levelsData.night)]
+ ['夜班交接','在主目录新建 <code>handoff</code> 文件夹，复制 <code>shelter/arrivals.txt</code> 和 <code>archive/night.log</code> 进去，保留原件。最后用 <code>ls</code> 核对新目录。','依次用 mkdir、两次 cp 和 ls。每次回车执行一条。','mkdir handoff\ncp shelter/arrivals.txt handoff/\ncp archive/night.log handoff/\nls handoff',r=>r.cmd==='ls'&&r.trace.at(-1).directory==='/home/guest/handoff'&&['shelter','handoff'].every(d=>r.fs.get('/home/guest/'+d+'/arrivals.txt')===levelsData.roster)&&['archive','handoff'].every(d=>r.fs.get('/home/guest/'+d+'/night.log')===levelsData.night)],
+ ['邮局开门','你是今天的投递员。在主目录新建 <code>mailbox</code>，收下早班的信件。','用 mkdir 创建目录。','mkdir mailbox',r=>r.fs.get('/home/guest/mailbox')===null],
+ ['领取信件','柜台上有一封 <code>post/letter.txt</code>。把它复制到你的 <code>mailbox</code>，原件留在柜台。','cp 的第二个参数可以是目录。','cp post/letter.txt mailbox/',r=>['mailbox','post'].every(d=>r.fs.get('/home/guest/'+d+'/letter.txt')===levelsData.letter)],
+ ['雨水打湿了地址','信封上的字看不清了。读出 <code>mailbox/letter.txt</code>，找到收件人的名字。','用 cat 读取刚才的副本。','cat mailbox/letter.txt',r=>r.out===levelsData.letter.trim()&&r.trace.some(x=>x.cmd==='cat')],
+ ['查找门牌','从 <code>post/routes.txt</code> 里找出收件人 <code>Mina</code> 的记录。','grep 后依次写名字和文件路径。','grep Mina post/routes.txt',r=>r.out==='Mina pier-7'&&r.trace.some(x=>x.cmd==='grep')],
+ ['写投递单','把 Mina 的那条记录写进 <code>mailbox/route.txt</code>，只留这一行。','用 > 将 grep 的输出写入文件。','grep Mina post/routes.txt > mailbox/route.txt',r=>r.fs.get('/home/guest/mailbox/route.txt')==='Mina pier-7\n'],
+ ['码头的暗号','来到 <code>post/pier-7</code>。列出全部文件，找出藏起来的交接说明。','ls -a 会显示以点开头的文件。','ls -a post/pier-7',r=>r.cmd==='ls'&&r.out.includes('.instructions')],
+ ['交接说明','读出码头的隐藏文件 <code>post/pier-7/.instructions</code>。','用 cat 读取，别漏掉文件名前的点。','cat post/pier-7/.instructions',r=>r.cmd==='cat'&&r.out==='Leave letter.txt in box-3.'],
+ ['投进三号信箱','按说明将 <code>mailbox/letter.txt</code> 移到 <code>post/pier-7/box-3/</code>。','使用 mv，投完后随身信袋中不应再有这封信。','mv mailbox/letter.txt post/pier-7/box-3/',r=>!r.fs.has('/home/guest/mailbox/letter.txt')&&r.fs.get('/home/guest/post/pier-7/box-3/letter.txt')===levelsData.letter],
+ ['签收回执','在 <code>mailbox/route.txt</code> 末尾另起一行追加 <code>DELIVERED</code>，保留原来的地址。','用 >> 追加。若误用 >，先重写第一行 Mina pier-7。','echo DELIVERED >> mailbox/route.txt',r=>r.fs.get('/home/guest/mailbox/route.txt')==='Mina pier-7\nDELIVERED\n'],
+ ['最后一班船','船要开了。把签收回执复制到 <code>post/receipt.txt</code>，再读出副本，确认投递完成。','用 && 连接 cp 和 cat，前一条成功才会继续。','cp mailbox/route.txt post/receipt.txt && cat post/receipt.txt',r=>r.fs.get('/home/guest/post/receipt.txt')==='Mina pier-7\nDELIVERED\n'&&r.cmd==='cat'&&r.trace.at(-1).p==='/home/guest/post/receipt.txt'&&r.out==='Mina pier-7\nDELIVERED']
 ]
 if(typeof module!=='undefined')module.exports=levels
