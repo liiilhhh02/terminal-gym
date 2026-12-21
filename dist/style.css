@@ -51,3 +51,10 @@ dialog::backdrop{background:#000b}
 [hidden]{display:none!important}
 #lang{color:#eff2f4;border:1px solid #41484b;border-radius:4px;padding:2px 8px}
 @media(max-width:600px){header{flex-wrap:wrap;gap:12px}nav{width:100%;justify-content:space-between}.bar{gap:8px}#number{font-size:12px}.task>div{min-width:0;overflow-wrap:anywhere}#body{overflow-wrap:anywhere}}
+#body input[type=search]{color:inherit;background:#0c1012;border:1px solid #38848a;padding:10px 12px;border-radius:4px;margin-top:10px}
+#body input[type=search]:focus{outline:1px solid var(--a)}
+#matches:not(:empty){margin-top:14px;max-height:48vh;overflow:auto;color:var(--dim);font-size:14px}
+#body #matches button{display:flex;gap:10px;width:100%;padding:8px 10px;border-radius:4px}
+#matches .good{min-width:10ch}
+#body #matches .sample{color:#c1cbd0;padding-left:24px;white-space:pre-wrap;overflow-wrap:anywhere}
+#matches button:is(.selected,:hover){background:#123035;color:white}

@@ -10,15 +10,8 @@ const englishLevels=[
  ['Find the cats','Show the lines in <code>pets.txt</code> that contain <code>cat</code>.','Use grep followed by the search term and file name.'],
  ['Connect two commands','Use a pipe <code>|</code> to count the lines containing <code>cat</code> in <code>pets.txt</code>.','Filter with grep on the left, then count with wc -l on the right.']
 ]
-const englishDocs={
- echo:'Print text',pwd:'Show the current directory',ls:'List files, including hidden ones with -a',
- cd:'Change directory, use .. to move up',cat:'Display a file',mkdir:'Make a directory',
- touch:'Create an empty file',grep:'Find lines containing text',wc:'Count lines with -l',sort:'Sort lines',
- whoami:'Show your username',history:'Show session history',clear:'Clear the screen',help:'Open command guide',
- zsh:'Switch to zsh',bash:'Switch to bash'
-}
 const labels={
- guide:['命令手册','Commands'],prefs:['插件设置','Plugins'],lang:['English','中文'],
+ guide:['搜索命令','Search'],prefs:['插件设置','Plugins'],lang:['English','中文'],
  hint:['提示','Hint'],answer:['查看解法','Solution'],clear:['清屏','Clear'],reset:['重置本关','Reset'],
  run:['运行 ↵','Run ↵'],local:['本地模拟终端','Local shell simulator'],
  tab:['补全','Complete'],accept:['接受建议','Accept suggestion'],prev:['历史命令','History'],enter:['运行','Run']
