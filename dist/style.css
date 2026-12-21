@@ -80,3 +80,21 @@ h1 a:hover{color:var(--a)}
 #log details button{display:block;text-align:left;overflow-wrap:anywhere;margin:4px 0}
 #chapters{flex-wrap:wrap}
 @media(max-width:600px){#chapters{gap:10px}#chapters button{font-size:13px}#play{margin-left:0}#prompt{max-width:34%}}
+#lang{font-size:14px;text-decoration:none}
+#reading{border-top:1px solid var(--line);margin-top:32px;padding:18px 0;color:var(--dim);font-size:14px}
+#reading h2{font-size:15px;font-weight:500;color:#d2d9dc}
+#reading p{margin:6px 0 12px;max-width:85ch}
+#reading nav,.tutorial nav{flex-wrap:wrap;gap:8px 20px}
+#reading a,.tutorial a{color:var(--a);text-underline-offset:4px}
+.tutorial{max-width:740px}
+.tutorial header{margin-bottom:32px}
+.tutorial header>a:first-child{font-size:20px;font-weight:bold;text-decoration:none}
+.tutorial h1{display:block;font-size:clamp(24px,4vw,34px);line-height:1.35}
+.tutorial p,.tutorial aside{color:#d4d8dc;line-height:1.9}
+.tutorial h2{margin-top:34px}
+.tutorial pre{padding:16px;background:#151719;overflow:auto;border-radius:5px}
+.tutorial pre code{color:#d4d8dc;padding:0;background:transparent}
+.tutorial b{color:var(--g)}
+.tutorial aside{border-left:2px solid #419297;padding-left:15px;margin:24px 0}
+.tutorial .practice{display:inline-block;border:1px solid #419297;padding:7px 15px;background:#10272b;border-radius:4px;text-decoration:none}
+.tutorial nav{margin-top:38px;padding-top:18px;border-top:1px solid var(--line)}

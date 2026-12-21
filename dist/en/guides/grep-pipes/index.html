@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux pipes: filter with grep and count lines with wc -l | Terminal Gym</title>
+<meta name="description" content="How many cats are on the roster? In lesson 10, use grep to select matching lines, then pass its output to wc through a pipe.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/guides/grep-pipes/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/guides/grep-pipes/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux pipes: filter with grep and count lines with wc -l | Terminal Gym">
+<meta property="og:description" content="How many cats are on the roster? In lesson 10, use grep to select matching lines, then pass its output to wc through a pipe.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/guides/grep-pipes/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux pipes: filter with grep and count lines with wc -l","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"How many cats are on the roster? In lesson 10, use grep to select matching lines, then pass its output to wc through a pipe.","url":"https://liiilhhh02.github.io/terminal-gym/en/guides/grep-pipes/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.5-seo1">
+</head><body><main class="tutorial"><header><a href="../../">Terminal Gym</a><a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../guides/grep-pipes/">中文</a></header>
+<h1>Linux pipes: filter with grep and count lines with wc -l</h1><p>How many cats are on the roster? In lesson 10, use grep to select matching lines, then pass its output to wc through a pipe.</p>
+<a class="practice" href="../../#lesson-10">Practice in lesson 10</a>
+<h2>Check what one line represents</h2><p>Each line represents one animal. The first field is the species and the second is a name. Counting matching rows gives the number of cats.</p><pre><code><b>$ cat pets.txt</b>
+cat Luna
+dog Max
+cat Milo
+bird Sky</code></pre>
+<h2>Keep the matching lines</h2><p>The first argument is the text to find. The second is the file name. Here cat is the search term. Only two lines in this file contain it.</p><pre><code><b>$ grep cat pets.txt</b>
+cat Luna
+cat Milo</code></pre>
+<h2>Connect commands with |</h2><p>The pipe sends the output on its left to the command on its right. The flag in wc -l ends in a lowercase L. Only the two matching lines reach wc.</p><pre><code><b>$ grep cat pets.txt | wc -l</b>
+2</code></pre>
+<h2>Change the search term</h2><p>Replace cat with dog and leave the right-hand side unchanged. Predict the result from the original list before running it.</p><pre><code><b>$ grep dog pets.txt | wc -l</b>
+1</code></pre>
+<aside>If you get 4, look for an extra pets.txt after wc -l. Giving wc a file name makes it read the whole file instead of the filtered input.</aside>
+<a class="practice" href="../../#lesson-10">Practice in lesson 10</a>
+<nav><a href="../linux-files/">ls, cd and cat</a><a href="../shell-redirection/">Redirect with &gt; and &gt;&gt;</a><a href="https://github.com/liiilhhh02/terminal-gym">GitHub</a></nav></main></body></html>

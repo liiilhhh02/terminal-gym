@@ -1,8 +1,18 @@
 # Terminal Gym
 
-面向零基础用户的中英文命令行练习。灵感来自 [CMD Challenge](https://cmdchallenge.com/)，使用独立绘制的像素图标和自行编写的模拟器。
+在线练习 Linux 命令行，在浏览器中模拟 Bash 和 Zsh，无需安装。灵感来自 [CMD Challenge](https://cmdchallenge.com/)，使用独立绘制的像素图标和自行编写的模拟器。
  
-[在线练习 / Try Terminal Gym](https://liiilhhh02.github.io/terminal-gym/) · 点击右上角 English / 中文切换界面。语言偏好保存在当前浏览器。
+[中文在线练习](https://liiilhhh02.github.io/terminal-gym/) · [Practice Linux commands in English](https://liiilhhh02.github.io/terminal-gym/en/)
+
+### Linux 命令行教程
+
+- [用 pwd、ls、cd 和 cat 读取文件](https://liiilhhh02.github.io/terminal-gym/guides/linux-files/)
+- [用 grep 和管道统计匹配行数](https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/)
+- [区分 > 覆盖和 >> 追加](https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/)
+
+### 发布
+
+修改首页模板 `home.template.html` 或教程 `guides.js` 后运行 `node build.js`。它会生成双语 HTML、页面元数据和 [sitemap.xml](https://liiilhhh02.github.io/terminal-gym/sitemap.xml)，并在模拟终端内验证示例。随后执行 `node test.js` 和 `node test-ui.cjs`。
 
 GitHub Pages 使用 gh-pages 分支根目录。发布时将 dist/ 的内容放到该分支根目录，保留 .nojekyll。
 

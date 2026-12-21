@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shell redirection: overwrite with &gt; or append with &gt;&gt;? | Terminal Gym</title>
+<meta name="description" content="In lesson 29 at the town post office, add DELIVERED to a slip without losing the address. Try both operators on a practice file first.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/guides/shell-redirection/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/guides/shell-redirection/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Shell redirection: overwrite with &gt; or append with &gt;&gt;? | Terminal Gym">
+<meta property="og:description" content="In lesson 29 at the town post office, add DELIVERED to a slip without losing the address. Try both operators on a practice file first.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/guides/shell-redirection/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Shell redirection: overwrite with > or append with >>?","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"In lesson 29 at the town post office, add DELIVERED to a slip without losing the address. Try both operators on a practice file first.","url":"https://liiilhhh02.github.io/terminal-gym/en/guides/shell-redirection/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.5-seo1">
+</head><body><main class="tutorial"><header><a href="../../">Terminal Gym</a><a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../guides/shell-redirection/">中文</a></header>
+<h1>Shell redirection: overwrite with &gt; or append with &gt;&gt;?</h1><p>In lesson 29 at the town post office, add DELIVERED to a slip without losing the address. Try both operators on a practice file first.</p>
+<a class="practice" href="../../#lesson-29">Practice in lesson 29</a>
+<h2>Write a practice file with &gt;</h2><p>echo usually prints to the terminal. Add &gt; and a path to send the text to a file. This creates a missing file or overwrites an existing one.</p><pre><code><b>$ echo Mina pier-7 &gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+Mina pier-7</code></pre>
+<h2>Keep the address with &gt;&gt;</h2><p>The &gt;&gt; operator writes at the end. Each echo adds a newline, so the file now contains two lines.</p><pre><code><b>$ echo DELIVERED &gt;&gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+Mina pier-7
+DELIVERED</code></pre>
+<h2>What happens with one fewer symbol?</h2><p>Use a single &gt; on the practice file. The status remains, but the address is gone.</p><pre><code><b>$ echo DELIVERED &gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+DELIVERED</code></pre>
+<h2>Finish lesson 29</h2><p>Read the slip first and check that it contains only the address. Append the status once. Repeating the command adds another line.</p><pre><code><b>$ cat mailbox/route.txt</b>
+Mina pier-7
+<b>$ echo DELIVERED &gt;&gt; mailbox/route.txt</b>
+<b>$ cat mailbox/route.txt</b>
+Mina pier-7
+DELIVERED</code></pre>
+<aside>If you overwrite the simulated slip, reset the lesson or restore the address with echo Mina pier-7 &gt; mailbox/route.txt before trying again.</aside>
+<a class="practice" href="../../#lesson-29">Practice in lesson 29</a>
+<nav><a href="../linux-files/">ls, cd and cat</a><a href="../grep-pipes/">grep and pipes</a><a href="https://github.com/liiilhhh02/terminal-gym">GitHub</a></nav></main></body></html>
