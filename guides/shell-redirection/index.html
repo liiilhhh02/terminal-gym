@@ -1,0 +1,39 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shell 重定向：&gt; 覆盖与 &gt;&gt; 追加有什么区别？ | Terminal Gym</title>
+<meta name="description" content="在小镇邮局第 29 关，你需要给投递单追加一行 DELIVERED，同时保留原来的地址。先在练习副本上观察两种写法的区别。">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/guides/shell-redirection/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Shell 重定向：&gt; 覆盖与 &gt;&gt; 追加有什么区别？ | Terminal Gym">
+<meta property="og:description" content="在小镇邮局第 29 关，你需要给投递单追加一行 DELIVERED，同时保留原来的地址。先在练习副本上观察两种写法的区别。">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Shell 重定向：> 覆盖与 >> 追加有什么区别？","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"在小镇邮局第 29 关，你需要给投递单追加一行 DELIVERED，同时保留原来的地址。先在练习副本上观察两种写法的区别。","url":"https://liiilhhh02.github.io/terminal-gym/guides/shell-redirection/","inLanguage":"zh-CN"}</script>
+<link rel="icon" href="../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=0.5-seo1">
+</head><body><main class="tutorial"><header><a href="../../">Terminal Gym</a><a id="lang" lang="en" hreflang="en" href="../../en/guides/shell-redirection/">English</a></header>
+<h1>Shell 重定向：&gt; 覆盖与 &gt;&gt; 追加有什么区别？</h1><p>在小镇邮局第 29 关，你需要给投递单追加一行 DELIVERED，同时保留原来的地址。先在练习副本上观察两种写法的区别。</p>
+<a class="practice" href="../../#lesson-29">进入第 29 关练习</a>
+<h2>用 &gt; 写入练习文件</h2><p>echo 把文字输出到终端。加上 &gt; 和路径，输出就写进文件。文件不存在时会创建，已经存在时会覆盖原内容。</p><pre><code><b>$ echo Mina pier-7 &gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+Mina pier-7</code></pre>
+<h2>用 &gt;&gt; 保留地址</h2><p>&gt;&gt; 把新内容写到文件末尾。这里 echo 每次输出都会换行，所以再次读取时可以看到两行。</p><pre><code><b>$ echo DELIVERED &gt;&gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+Mina pier-7
+DELIVERED</code></pre>
+<h2>少一个符号会怎样？</h2><p>在练习文件上改用单个 &gt;。再次读取时，签收状态还在，地址已经被覆盖。</p><pre><code><b>$ echo DELIVERED &gt; practice.txt</b>
+<b>$ cat practice.txt</b>
+DELIVERED</code></pre>
+<h2>完成第 29 关</h2><p>先读投递单，确认只有地址。再追加一次签收状态。重复运行追加命令会多写一行。</p><pre><code><b>$ cat mailbox/route.txt</b>
+Mina pier-7
+<b>$ echo DELIVERED &gt;&gt; mailbox/route.txt</b>
+<b>$ cat mailbox/route.txt</b>
+Mina pier-7
+DELIVERED</code></pre>
+<aside>如果误覆盖了模拟投递单，可以重置本关，或用 echo Mina pier-7 &gt; mailbox/route.txt 恢复初始地址后再练习。</aside>
+<a class="practice" href="../../#lesson-29">进入第 29 关练习</a>
+<nav><a href="../linux-files/">ls、cd 和 cat</a><a href="../grep-pipes/">grep 与管道</a><a href="https://github.com/liiilhhh02/terminal-gym">GitHub</a></nav></main></body></html>

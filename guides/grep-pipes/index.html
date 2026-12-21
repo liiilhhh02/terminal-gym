@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux 管道练习：用 grep 筛选，再用 wc -l 统计行数 | Terminal Gym</title>
+<meta name="description" content="一份宠物名单中有几只猫？在第 10 关，用 grep 找出符合条件的行，再用管道把结果交给 wc 计数。">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/guides/grep-pipes/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux 管道练习：用 grep 筛选，再用 wc -l 统计行数 | Terminal Gym">
+<meta property="og:description" content="一份宠物名单中有几只猫？在第 10 关，用 grep 找出符合条件的行，再用管道把结果交给 wc 计数。">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux 管道练习：用 grep 筛选，再用 wc -l 统计行数","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"一份宠物名单中有几只猫？在第 10 关，用 grep 找出符合条件的行，再用管道把结果交给 wc 计数。","url":"https://liiilhhh02.github.io/terminal-gym/guides/grep-pipes/","inLanguage":"zh-CN"}</script>
+<link rel="icon" href="../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=0.5-seo1">
+</head><body><main class="tutorial"><header><a href="../../">Terminal Gym</a><a id="lang" lang="en" hreflang="en" href="../../en/guides/grep-pipes/">English</a></header>
+<h1>Linux 管道练习：用 grep 筛选，再用 wc -l 统计行数</h1><p>一份宠物名单中有几只猫？在第 10 关，用 grep 找出符合条件的行，再用管道把结果交给 wc 计数。</p>
+<a class="practice" href="../../#lesson-10">进入第 10 关练习</a>
+<h2>先看一行代表什么</h2><p>这份文件每行记录一只动物。第一列是种类，第二列是名字，所以统计猫的记录行数就能得到答案。</p><pre><code><b>$ cat pets.txt</b>
+cat Luna
+dog Max
+cat Milo
+bird Sky</code></pre>
+<h2>用 grep 保留匹配行</h2><p>grep 的第一个参数是要找的文字，第二个是文件名。这里 cat 是要找的词。在这份数据里，只有两行含有它。</p><pre><code><b>$ grep cat pets.txt</b>
+cat Luna
+cat Milo</code></pre>
+<h2>用 | 连接两条命令</h2><p>管道把左边的输出交给右边作为输入。wc -l 的最后一个字符是小写字母 L。它只会收到 grep 选出的两行。</p><pre><code><b>$ grep cat pets.txt | wc -l</b>
+2</code></pre>
+<h2>换个关键词试试</h2><p>把 cat 换成 dog，管道右侧不用改。运行之前，先对照名单预测一下结果。</p><pre><code><b>$ grep dog pets.txt | wc -l</b>
+1</code></pre>
+<aside>如果得到 4，检查有没有把 pets.txt 又写在 wc -l 后面。指定文件后，wc 会读取整份文件。</aside>
+<a class="practice" href="../../#lesson-10">进入第 10 关练习</a>
+<nav><a href="../linux-files/">ls、cd 和 cat</a><a href="../shell-redirection/">重定向 &gt; 和 &gt;&gt;</a><a href="https://github.com/liiilhhh02/terminal-gym">GitHub</a></nav></main></body></html>

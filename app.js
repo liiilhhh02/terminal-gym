@@ -44,6 +44,13 @@ function icon(i){
 }
 let state={lang:"zh",level:0,done:[],mode:'zsh',suggest:true,colors:true,aliases:true}
 try{Object.assign(state,JSON.parse(localStorage.getItem('gym1')))}catch{}
+// Explicit language URLs take priority over an earlier visit.
+const hosted=typeof location!=='undefined'&&/^https?:$/.test(location.protocol)
+if(hosted){
+ state.lang=document.documentElement.lang==='en'?'en':'zh'
+ // Keep assets anchored to the original URL when switching languages in place.
+ for(const link of document.querySelectorAll('link[rel="stylesheet"],link[rel="icon"]'))link.href=link.href
+}
 const save=()=>{try{localStorage.setItem('gym1',JSON.stringify(state))}catch{}}
 let shell,won,ghost='',cursor=0,draft='',historyList=[]
 const t=(zh,en)=>state.lang==='en'?en:zh
@@ -149,7 +156,21 @@ function renderTask(i){
 }
 function translate(){
  document.documentElement.lang=t('zh-CN','en')
- document.title='Terminal Gym · '+t('命令行入门','Command line basics')
+ if(typeof pageInfo!=='undefined'){
+  const info=pageInfo[document.documentElement.lang]
+  document.title=info.title
+  const meta=(key,value)=>{document.querySelector(key).content=value}
+  meta('meta[name="description"]',info.desc)
+  meta('meta[property="og:title"]',info.title)
+  meta('meta[property="og:description"]',info.desc)
+  meta('meta[property="og:locale"]',t('zh_CN','en_US'))
+  meta('meta[property="og:url"]',info.schema.url)
+  document.querySelector('link[rel="canonical"]').href=info.schema.url
+  document.querySelector('script[type="application/ld+json"]').textContent=JSON.stringify(info.schema)
+  $('lang').lang=$('lang').hreflang=t('en','zh-CN')
+  $('lang').href=t('en/','../')
+  $('reading').outerHTML=info.reading
+ }
  for(const [id,pair] of Object.entries(labels)){
   const el=$(id)
   if(el.querySelector('kbd'))el.lastChild.textContent=' '+t(...pair)
@@ -158,7 +179,10 @@ function translate(){
  input.setAttribute('aria-label',t('输入命令','Shell command'))
  $('close').setAttribute('aria-label',t('关闭','Close'))
 }
-$('lang').onclick=()=>{
+$('lang').onclick=event=>{
+ if(event?.metaKey||event?.ctrlKey||event?.shiftKey||event?.altKey)return
+ event?.preventDefault()
+ if(hosted)history.replaceState(null,'',$('lang').href)
  state.lang=t('en','zh')
  save();translate();rail();renderTask(state.level);syncView()
  if($('extra').querySelector('button')){$('extra').replaceChildren();$('answer').click()}
@@ -482,6 +506,19 @@ $('prefs').onclick=()=>{
  }
 }
 $('close').onclick=()=>dialog.close();dialog.onclose=()=>input.focus()
+function openLinkedLesson(){
+ if(typeof location==='undefined')return false
+ const match=/^#lesson-([1-9]\d*)$/.exec(location.hash)
+ if(!match||Number(match[1])>levels.length)return false
+ if(playing)togglePlay()
+ state.playing=false
+ start(Number(match[1])-1)
+ if(hosted)history.replaceState(null,'',location.pathname+location.search)
+ return true
+}
 translate()
-start(state.level)
-if(state.playing)togglePlay()
+if(!openLinkedLesson()){
+ start(state.level)
+ if(state.playing)togglePlay()
+}
+if(hosted)window.addEventListener('hashchange',openLinkedLesson)

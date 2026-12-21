@@ -1,0 +1,36 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux files and directories: read a file with pwd, ls, cd and cat | Terminal Gym</title>
+<meta name="description" content="You have a path, notes/todo.txt. How do you read the list inside? In lesson 5, check your working directory, then try two ways to reach the file.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/guides/linux-files/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/guides/linux-files/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/guides/linux-files/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/guides/linux-files/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux files and directories: read a file with pwd, ls, cd and cat | Terminal Gym">
+<meta property="og:description" content="You have a path, notes/todo.txt. How do you read the list inside? In lesson 5, check your working directory, then try two ways to reach the file.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/guides/linux-files/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux files and directories: read a file with pwd, ls, cd and cat","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"You have a path, notes/todo.txt. How do you read the list inside? In lesson 5, check your working directory, then try two ways to reach the file.","url":"https://liiilhhh02.github.io/terminal-gym/en/guides/linux-files/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.5-seo1">
+</head><body><main class="tutorial"><header><a href="../../">Terminal Gym</a><a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../guides/linux-files/">中文</a></header>
+<h1>Linux files and directories: read a file with pwd, ls, cd and cat</h1><p>You have a path, notes/todo.txt. How do you read the list inside? In lesson 5, check your working directory, then try two ways to reach the file.</p>
+<a class="practice" href="../../#lesson-5">Practice in lesson 5</a>
+<h2>Find your starting point</h2><p>pwd prints the full path of the current directory. The ~ in the prompt stands for your home directory, /home/guest in this exercise.</p><pre><code><b>$ pwd</b>
+/home/guest</code></pre>
+<h2>Look inside a directory</h2><p>Pass a directory to ls to list its contents without moving into it. Type ls n and press Tab to complete the path.</p><pre><code><b>$ ls notes</b>
+todo.txt</code></pre>
+<h2>Read a relative path</h2><p>The slash separates the directory and file names. From your home directory, cat prints all three tasks.</p><pre><code><b>$ cat notes/todo.txt</b>
+read
+walk
+code</code></pre>
+<h2>Change directories first</h2><p>After cd changes the working directory to notes, the shorter name todo.txt works. Use cd .. to go up one level or cd ~ to go home.</p><pre><code><b>$ cd notes</b>
+<b>$ cat todo.txt</b>
+read
+walk
+code</code></pre>
+<aside>If cat reports “Is a directory”, check whether you gave it a folder name. For example, replace cat notes with ls notes to find the file first.</aside>
+<a class="practice" href="../../#lesson-5">Practice in lesson 5</a>
+<nav><a href="../grep-pipes/">grep and pipes</a><a href="../shell-redirection/">Redirect with &gt; and &gt;&gt;</a><a href="https://github.com/liiilhhh02/terminal-gym">GitHub</a></nav></main></body></html>
