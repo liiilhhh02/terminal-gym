@@ -468,6 +468,14 @@ function guide(initial=''){
    items.push(row)
    results.append(row)
    if(k===q.toLowerCase()||matches.length===1){
+    if(typeof pageInfo!=='undefined'&&pageInfo[document.documentElement.lang]?.commands?.includes(k)){
+     const link=document.createElement('a')
+     link.href='commands/'+k+'/'
+     link.target='_blank'
+     link.rel='noopener'
+     link.textContent=t('打开 '+k+' 练习 ↗','Practice '+k+' ↗')
+     results.append(link)
+    }
     for(const example of examples){
      const b=button('$ '+example,()=>insert(example))
      b.className='sample'

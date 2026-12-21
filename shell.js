@@ -265,6 +265,37 @@ function createShell(level=0,snapshot=null){
      const rows=lines(read(options[0]))
      out=join(cmd==='head'?rows.slice(0,n):n?rows.slice(-n):[]);break
     }
+    case 'awk':{
+     // Whitelisted field selection only. No evaluation of user programs.
+     const a=[...args]
+     let sep=null
+     if(a[0]?.startsWith('-F')){
+      sep=a.shift().slice(2)||a.shift()
+      if(sep?.length!==1)usage()
+     }
+     const match=/^\s*\{\s*print\s+\$(\d+|NF)\s*\}\s*$/.exec(a.shift()||'')
+     if(!match||a.length>1)usage()
+     out=join(lines(read(a[0])).map(l=>{
+      const fields=sep===null?l.trim().split(/\s+/):l.split(sep)
+      if(match[1]==='0')return l
+      return fields[match[1]==='NF'?fields.length-1:Number(match[1])-1]||''
+     }))
+     break
+    }
+    case 'sed':{
+     const a=[...args]
+     if(a[0]==='-n'){
+      const m=/^([1-9]\d*)(?:,([1-9]\d*))?p$/.exec(a[1]||'')
+      if(!m||a.length>3)usage()
+      const start=Number(m[1]),end=Number(m[2]||m[1])
+      out=join(lines(read(a[2])).slice(start-1,Math.max(start,end)))
+     }else{
+      const m=/^s\/([^/]+)\/([^/]*)\/(g?)$/.exec(a[0]||'')
+      if(!m||a.length>2)usage()
+      out=join(lines(read(a[1])).map(l=>m[3]?l.replaceAll(m[1],()=>m[2]):l.replace(m[1],()=>m[2])))
+     }
+     break
+    }
     case 'cut':{
      let sep='\t',field
      const a=[...args]

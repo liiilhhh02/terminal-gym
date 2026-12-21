@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux awk 命令：按字段读取文本 | Terminal Gym</title>
+<meta name="description" content="默认按连续空白分列。$1 是第一列，$0 是整行，$NF 是最后一列。这里支持单字段 print 和单字符分隔符 -F。">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/awk/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux awk 命令：按字段读取文本 | Terminal Gym">
+<meta property="og:description" content="默认按连续空白分列。$1 是第一列，$0 是整行，$NF 是最后一列。这里支持单字段 print 和单字符分隔符 -F。">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux awk 命令：按字段读取文本","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"默认按连续空白分列。$1 是第一列，$0 是整行，$NF 是最后一列。这里支持单字段 print 和单字符分隔符 -F。","url":"https://liiilhhh02.github.io/terminal-gym/commands/awk/","inLanguage":"zh-CN"}</script>
+<link rel="icon" href="../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="awk"><header><a href="../../">Terminal Gym</a>
+<a href="../">命令百科</a>
+<a id="lang" lang="en" hreflang="en" href="../../en/commands/awk/">English</a></header>
+<h1>Linux awk 命令：按字段读取文本</h1><p>默认按连续空白分列。$1 是第一列，$0 是整行，$NF 是最后一列。这里支持单字段 print 和单字符分隔符 -F。</p>
+<code class="syntax">awk [-F CHAR] '{print $N}' [FILE]</code><section class="examples">
+<div><p>用最后一列读取名字。</p><button data-example="awk '{print $NF}' pets.txt">填入</button><pre><b>$ awk '{print $NF}' pets.txt</b>
+Luna
+Max
+Milo
+Sky</pre></div>
+<div><p>把冒号设为分隔符，提取第二列。</p><button data-example="echo red:blue | awk -F: '{print $2}'">填入</button><pre><b>$ echo red:blue | awk -F: '{print $2}'</b>
+blue</pre></div>
+</section><section class="lab"><div class="bar"><strong>练一练</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">重置</button></div>
+<p>用 awk 提取 pets.txt 的第一列，保留重复项。</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="输入命令" placeholder="输入命令" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">运行</button></form>
+<div id="feedback" role="status"></div><details><summary>参考解法</summary><code>awk '{print $1}' pets.txt</code></details></section>
+<p class="labnote">独立模拟终端，刷新即重置。Tab 补全，↑ ↓ 查看历史。</p>
+<a class="practice" href="../../#lesson-16">进入相关关卡 · 16</a>
+<nav><a data-key="sort" href="../sort/"><b>sort</b> 排序并去重</a><a data-key="cut" href="../cut/"><b>cut</b> 提取指定列</a><a data-key="sed" href="../sed/"><b>sed</b> 替换文字与选取行</a></nav>
+<script src="../../catalog.js?v=0.6"></script>
+<script src="../../shell.js?v=0.6"></script>
+<script src="../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../lab.js?v=0.6"></script></body></html>

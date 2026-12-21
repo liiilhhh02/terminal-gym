@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>awk command: Read text by field | Terminal Gym</title>
+<meta name="description" content="By default, runs of whitespace separate fields. $1 is the first field, $0 the whole line and $NF the last field. This lab supports single-field print and a one-character -F delimiter.">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/en/commands/awk/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/awk/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/awk/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="awk command: Read text by field | Terminal Gym">
+<meta property="og:description" content="By default, runs of whitespace separate fields. $1 is the first field, $0 the whole line and $NF the last field. This lab supports single-field print and a one-character -F delimiter.">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/en/commands/awk/">
+<meta property="og:locale" content="en_US">
+<script type="application/ld+json">{"@type":"LearningResource","name":"awk command: Read text by field","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"By default, runs of whitespace separate fields. $1 is the first field, $0 the whole line and $NF the last field. This lab supports single-field print and a one-character -F delimiter.","url":"https://liiilhhh02.github.io/terminal-gym/en/commands/awk/","inLanguage":"en"}</script>
+<link rel="icon" href="../../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="awk"><header><a href="../../">Terminal Gym</a>
+<a href="../">Commands</a>
+<a id="lang" lang="zh-CN" hreflang="zh-CN" href="../../../commands/awk/">中文</a></header>
+<h1>awk command: Read text by field</h1><p>By default, runs of whitespace separate fields. $1 is the first field, $0 the whole line and $NF the last field. This lab supports single-field print and a one-character -F delimiter.</p>
+<code class="syntax">awk [-F CHAR] '{print $N}' [FILE]</code><section class="examples">
+<div><p>Read names from the last field.</p><button data-example="awk '{print $NF}' pets.txt">Insert</button><pre><b>$ awk '{print $NF}' pets.txt</b>
+Luna
+Max
+Milo
+Sky</pre></div>
+<div><p>Select the second colon-separated field.</p><button data-example="echo red:blue | awk -F: '{print $2}'">Insert</button><pre><b>$ echo red:blue | awk -F: '{print $2}'</b>
+blue</pre></div>
+</section><section class="lab"><div class="bar"><strong>Try it</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">Reset</button></div>
+<p>Use awk to print the first field of pets.txt, including repeats.</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="Shell command" placeholder="Type a command" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">Run</button></form>
+<div id="feedback" role="status"></div><details><summary>One solution</summary><code>awk '{print $1}' pets.txt</code></details></section>
+<p class="labnote">Temporary shell. Refresh to reset. Tab completes, ↑ ↓ recall commands.</p>
+<a class="practice" href="../../#lesson-16">Related lesson · 16</a>
+<nav><a data-key="sort" href="../sort/"><b>sort</b> Sort and deduplicate lines</a><a data-key="cut" href="../cut/"><b>cut</b> Extract a delimited field</a><a data-key="sed" href="../sed/"><b>sed</b> Replace text and select lines</a></nav>
+<script src="../../../catalog.js?v=0.6"></script>
+<script src="../../../shell.js?v=0.6"></script>
+<script src="../../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../../lab.js?v=0.6"></script></body></html>

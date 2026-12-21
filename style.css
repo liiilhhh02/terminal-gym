@@ -98,3 +98,37 @@ h1 a:hover{color:var(--a)}
 .tutorial aside{border-left:2px solid #419297;padding-left:15px;margin:24px 0}
 .tutorial .practice{display:inline-block;border:1px solid #419297;padding:7px 15px;background:#10272b;border-radius:4px;text-decoration:none}
 .tutorial nav{margin-top:38px;padding-top:18px;border-top:1px solid var(--line)}
+
+#reference,#body a{color:var(--a);font-size:14px;text-underline-offset:4px}
+#reference{text-decoration:none}
+#reference:hover{text-decoration:underline}
+header nav{flex-wrap:wrap}
+.book{max-width:860px}
+.book header{gap:10px;flex-wrap:wrap}
+.booklinks,.examples{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:22px 0}
+.booklinks a,.examples>div,.lab{border:1px solid var(--line);border-radius:6px;background:#151719}
+.booklinks a{padding:14px;text-decoration:none;color:#d4d8dc}
+.booklinks b{display:inline-block;min-width:6ch}
+.booklinks a:hover,.lab{border-color:#38848a}
+.book input{color:inherit;padding:8px;min-width:0}
+.book input:focus-visible{outline:1px solid var(--a)}
+#filter{background:#101719;border:1px solid #38848a;border-radius:4px}
+.syntax,.book details code{overflow-wrap:anywhere}
+.examples>div{display:grid;grid-template-columns:1fr auto;align-content:start;padding:14px;gap:10px}
+.examples p,.examples pre{margin:0;font-size:14px}
+.examples button,.book summary{color:var(--a);cursor:pointer}
+.examples pre{grid-column:1/-1;padding:12px;background:#090b0d;white-space:pre-wrap;overflow-wrap:anywhere}
+.lab{padding:0 16px 12px;overflow-wrap:anywhere}
+.lab .bar{padding:10px 0}
+.lab select{background:#10272b;color:var(--a);font:inherit;padding:4px;border:1px solid #38848a;border-radius:4px}
+#output{white-space:pre-wrap;max-height:14em;overflow:auto}
+#where{max-width:30%;flex:none}
+#trial{font-size:16px;margin:10px 0}
+#trial button{white-space:nowrap}
+.book details,.labnote{font-size:14px;margin:12px 0}
+.book footer{justify-content:flex-end}
+@media(max-width:640px){
+ .booklinks,.examples{grid-template-columns:minmax(0,1fr)}
+ .book header>a:first-child{font-size:16px}
+ .lab{padding:0 10px 10px}
+}

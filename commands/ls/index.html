@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux ls 命令：列出目录内容 | Terminal Gym</title>
+<meta name="description" content="直接输入 ls 查看当前目录。给出路径可以查看其他目录，不会改变你的位置。">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/commands/ls/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/ls/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/ls/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/ls/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux ls 命令：列出目录内容 | Terminal Gym">
+<meta property="og:description" content="直接输入 ls 查看当前目录。给出路径可以查看其他目录，不会改变你的位置。">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/commands/ls/">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux ls 命令：列出目录内容","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"直接输入 ls 查看当前目录。给出路径可以查看其他目录，不会改变你的位置。","url":"https://liiilhhh02.github.io/terminal-gym/commands/ls/","inLanguage":"zh-CN"}</script>
+<link rel="icon" href="../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="ls"><header><a href="../../">Terminal Gym</a>
+<a href="../">命令百科</a>
+<a id="lang" lang="en" hreflang="en" href="../../en/commands/ls/">English</a></header>
+<h1>Linux ls 命令：列出目录内容</h1><p>直接输入 ls 查看当前目录。给出路径可以查看其他目录，不会改变你的位置。</p>
+<code class="syntax">ls [-al] [PATH]</code><section class="examples">
+<div><p>包括以点开头的隐藏文件。</p><button data-example="ls -a">填入</button><pre><b>$ ls -a</b>
+.
+..
+.secret
+hello.txt
+notes
+pets.txt</pre></div>
+<div><p>查看 notes 中文件的类型、权限和大小。</p><button data-example="ls -l notes">填入</button><pre><b>$ ls -l notes</b>
+-rw-r--r--  1 guest guest  15  todo.txt</pre></div>
+</section><section class="lab"><div class="bar"><strong>练一练</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">重置</button></div>
+<p>列出主目录的详细信息，同时显示隐藏文件 .secret。</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="输入命令" placeholder="输入命令" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">运行</button></form>
+<div id="feedback" role="status"></div><details><summary>参考解法</summary><code>ls -la ~</code></details></section>
+<p class="labnote">独立模拟终端，刷新即重置。Tab 补全，↑ ↓ 查看历史。</p>
+<a class="practice" href="../../#lesson-6">进入相关关卡 · 6</a>
+<nav><a data-key="cd" href="../cd/"><b>cd</b> 切换目录</a><a data-key="cat" href="../cat/"><b>cat</b> 查看和合并文本文件</a></nav>
+<script src="../../catalog.js?v=0.6"></script>
+<script src="../../shell.js?v=0.6"></script>
+<script src="../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../lab.js?v=0.6"></script></body></html>

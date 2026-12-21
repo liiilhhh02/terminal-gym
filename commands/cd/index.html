@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Linux cd 命令：切换目录 | Terminal Gym</title>
+<meta name="description" content="cd 改变后续命令的起点。~ 代表主目录，.. 指向上一级。切换成功时通常没有文字输出，注意提示符里的路径。">
+<link rel="canonical" href="https://liiilhhh02.github.io/terminal-gym/commands/cd/">
+<link rel="alternate" hreflang="zh-CN" href="https://liiilhhh02.github.io/terminal-gym/commands/cd/">
+<link rel="alternate" hreflang="en" href="https://liiilhhh02.github.io/terminal-gym/en/commands/cd/">
+<link rel="alternate" hreflang="x-default" href="https://liiilhhh02.github.io/terminal-gym/commands/cd/">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Terminal Gym">
+<meta property="og:title" content="Linux cd 命令：切换目录 | Terminal Gym">
+<meta property="og:description" content="cd 改变后续命令的起点。~ 代表主目录，.. 指向上一级。切换成功时通常没有文字输出，注意提示符里的路径。">
+<meta property="og:url" content="https://liiilhhh02.github.io/terminal-gym/commands/cd/">
+<meta property="og:locale" content="zh_CN">
+<script type="application/ld+json">{"@type":"LearningResource","name":"Linux cd 命令：切换目录","learningResourceType":"Tutorial","isAccessibleForFree":true,"@context":"https://schema.org","description":"cd 改变后续命令的起点。~ 代表主目录，.. 指向上一级。切换成功时通常没有文字输出，注意提示符里的路径。","url":"https://liiilhhh02.github.io/terminal-gym/commands/cd/","inLanguage":"zh-CN"}</script>
+<link rel="icon" href="../../terminal.svg" type="image/svg+xml">
+<link rel="stylesheet" href="../../style.css?v=0.6">
+</head><body><main class="tutorial book" data-cmd="cd"><header><a href="../../">Terminal Gym</a>
+<a href="../">命令百科</a>
+<a id="lang" lang="en" hreflang="en" href="../../en/commands/cd/">English</a></header>
+<h1>Linux cd 命令：切换目录</h1><p>cd 改变后续命令的起点。~ 代表主目录，.. 指向上一级。切换成功时通常没有文字输出，注意提示符里的路径。</p>
+<code class="syntax">cd [PATH | -]</code><section class="examples">
+<div><p>进入笔记目录，用 pwd 确认位置。</p><button data-example="cd ~/notes &amp;&amp; pwd">填入</button><pre><b>$ cd ~/notes &amp;&amp; pwd</b>
+/home/guest/notes</pre></div>
+<div><p>从任意位置回到主目录。</p><button data-example="cd ~ &amp;&amp; pwd">填入</button><pre><b>$ cd ~ &amp;&amp; pwd</b>
+/home/guest</pre></div>
+</section><section class="lab"><div class="bar"><strong>练一练</strong><span class="spacer"></span><select id="mode" aria-label="Shell"><option>zsh</option><option>bash</option></select><button id="again">重置</button></div>
+<p>进入 notes 后用 cd - 切回原来的主目录。</p><div id="output" role="log"></div>
+<form id="trial"><b id="where">~ %</b><input id="line" aria-label="输入命令" placeholder="输入命令" autocomplete="off" spellcheck="false" autocapitalize="none" maxlength="300"><button id="run">运行</button></form>
+<div id="feedback" role="status"></div><details><summary>参考解法</summary><code>cd ~/notes &amp;&amp; cd -</code></details></section>
+<p class="labnote">独立模拟终端，刷新即重置。Tab 补全，↑ ↓ 查看历史。</p>
+<a class="practice" href="../../#lesson-4">进入相关关卡 · 4</a>
+<nav><a data-key="ls" href="../ls/"><b>ls</b> 列出目录内容</a><a data-key="cat" href="../cat/"><b>cat</b> 查看和合并文本文件</a><a data-key="find" href="../find/"><b>find</b> 按文件名和类型查找</a></nav>
+<script src="../../catalog.js?v=0.6"></script>
+<script src="../../shell.js?v=0.6"></script>
+<script src="../../book.js?v=0.6"></script>
+<footer><small id="version">v0.6</small></footer></main><script src="../../lab.js?v=0.6"></script></body></html>
