@@ -2,15 +2,33 @@ const roster='cat Luna\ndog Max\ncat Milo\nbird Sky\ndog Pip\n'
 const night='18:00 OPEN\n19:00 FEED Luna\n20:00 FEED Max\n21:00 CLOSE\n'
 const home='/home/guest'
 const {available,shortHelp,manual}=typeof module!=='undefined'?require('./catalog'):gymCatalog
-function createShell(level=0){
+function createShell(level=0,snapshot=null){
  const fs=new Map([['/',null],['/home',null],[home,null],[home+'/notes',null],[home+'/notes/todo.txt','read\nwalk\ncode\n'],[home+'/hello.txt','Hello, guest!\n'],[home+'/.secret','Keep going!\n'],[home+'/pets.txt','cat Luna\ndog Max\ncat Milo\nbird Sky\n']])
  if(level>=10){
   fs.set(home+'/shelter',null)
   fs.set(home+'/shelter/arrivals.txt',roster)
-  fs.set(home+'/shelter/night.log',night)
+  if(level===19){
+   fs.set(home+'/archive',null)
+   fs.set(home+'/archive/night.log',night)
+  }else fs.set(home+'/shelter/night.log',night)
  }
  const stack=[]
  let cwd=home,previous
+ if(snapshot){
+  const saved=new Map(snapshot.entries)
+  if(saved.get('/')!==null||saved.get(home)!==null||saved.get(snapshot.cwd)!==null||
+    [...saved].some(([k,v])=>typeof k!=='string'||!k.startsWith('/')||
+      (v!==null&&typeof v!=='string')||k!=='/'&&saved.get(k.slice(0,k.lastIndexOf('/'))||'/')!==null))
+   throw Error('Invalid workspace')
+  fs.clear()
+  for(const [name,value] of saved)fs.set(name,value)
+  cwd=snapshot.cwd
+  previous=snapshot.previous
+  stack.push(...snapshot.stack.filter(d=>fs.get(d)===null))
+ }
+ function snapshotOf(next=false){
+  return {entries:[...fs],cwd:next?home:cwd,previous:next?undefined:previous,stack:next?[]:[...stack]}
+ }
  function path(p='.'){
   if(p==='~'||p.startsWith('~/'))p=home+p.slice(1)
   const parts=[]
@@ -353,6 +371,6 @@ function createShell(level=0){
   if(content!==undefined)fs.set(dest,content)
   return fs.get(dest)||''
  }
- return {run,complete,file,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
+ return {run,complete,file,snapshot:snapshotOf,isDir:n=>fs.get(path(n))===null,get cwd(){return cwd}}
 }
 if(typeof module!=='undefined')module.exports={createShell,home,roster,night}

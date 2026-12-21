@@ -45,16 +45,44 @@ function button(text,fn){
 }
 let playing=false,lessonShell,sandbox,lessonWon=false
 const histories=[historyList,[]]
+// Each lesson owns its checkpoint. Only a first visit inherits a finished
+// predecessor from the same chapter. No history or draft goes into storage.
+const workspaces=new Map()
+function restore(key){
+ if(workspaces.has(key))return workspaces.get(key)
+ try{
+  const data=JSON.parse(localStorage.getItem('gym.workspace.'+key))
+  if(data)return createShell(key,data)
+ }catch{}
+ return null
+}
+function persist(){
+ const key=playing?'play':state.level
+ workspaces.set(key,shell)
+ try{
+  localStorage.setItem('gym.workspace.'+key,JSON.stringify(shell.snapshot()))
+  $('storage').hidden=true
+ }catch{
+  $('storage').hidden=false
+  $('storage').textContent=t('本次改动仅在当前页面保留','Changes kept in this tab only')
+ }
+}
+function openLesson(i){
+ const saved=restore(i)
+ if(saved)return saved
+ const prior=i%10!==0&&state.done.includes(i-1)&&restore(i-1)
+ return createShell(i,prior?prior.snapshot(true):null)
+}
 function togglePlay(){
  dismiss()
  if(!playing){
   lessonShell=shell;lessonWon=won
-  sandbox??=createShell()
+  sandbox??=restore('play')||createShell()
   shell=sandbox;won=false
  }else{
   shell=lessonShell;won=lessonWon
  }
- playing=!playing
+ playing=!playing;state.playing=playing;save()
  historyList=histories[Number(playing)]
  cursor=historyList.length;draft=''
  $('log').replaceChildren()
@@ -95,8 +123,9 @@ function rail(){
  }))
  $('progress').textContent=state.done.length+' / '+levels.length
 }
-function start(i){
- state.level=i;save();rail();shell=createShell(i);won=false
+function start(i,reset=false){
+ state.level=i;save();rail();shell=reset?createShell(i):openLesson(i);won=false
+ persist()
  renderTask(i)
  $('extra').replaceChildren();$('log').replaceChildren();$('success').hidden=true
  cursor=historyList.length;fill('');promptLine()
@@ -183,7 +212,7 @@ function run(){
    save();rail()
    showSuccess()
   }else if(!playing&&!won&&state.level===0&&['echo','print'].includes(r.cmd))log(t('目标输出是 hello world，注意大小写和中间的空格。','Print hello world in lowercase with a space between the words.'),'ghost')
- }catch(e){promptLine();log(e.message,'bad')}
+ }catch(e){promptLine();log(e.message,'bad')}finally{persist()}
 }
 document.querySelector('form').onsubmit=e=>{e.preventDefault();run()}
 // Keep the original prefix and suffix until the user edits or accepts a match.
@@ -282,9 +311,12 @@ $('screen').onclick=e=>{if(e.target.tagName!=='BUTTON'&&!getSelection().toString
 $('tab').onclick=()=>complete();$('accept').onclick=()=>fill(input.value+ghost)
 $('prev').onclick=()=>recall(-1);$('enter').onclick=run
 $('reset').onclick=()=>{
- if(!playing)return start(state.level)
+ if(!playing){
+  if(confirm(t('恢复本关初始文件？其他关卡和通关记录会保留。','Restore this lesson’s original files? Other lessons and progress will stay intact.')))start(state.level,true)
+  return
+ }
  if(!confirm(t('清空 Playground 中的文件改动和命令历史？','Discard all Playground changes and history?')))return
- sandbox=shell=createShell()
+ sandbox=shell=createShell();persist()
  historyList.length=0;cursor=0;draft=''
  $('log').replaceChildren();syncView();promptLine();fill('')
 }
@@ -308,7 +340,7 @@ function editor(name){
  const saveFile=()=>{
   const text=area.value
   shell.file(name,text&&!text.endsWith('\n')?text+'\n':text)
-  dialog.close();log(t('已保存 ','Saved ')+name,'good')
+  persist();dialog.close();log(t('已保存 ','Saved ')+name,'good')
  }
  area.onkeydown=e=>{
   if((e.ctrlKey||e.metaKey)&&e.key==='s'){e.preventDefault();saveFile()}
@@ -422,3 +454,4 @@ $('prefs').onclick=()=>{
 $('close').onclick=()=>dialog.close();dialog.onclose=()=>input.focus()
 translate()
 start(state.level)
+if(state.playing)togglePlay()

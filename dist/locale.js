@@ -18,7 +18,7 @@ const englishLevels=[
  ['Assign rooms','Take the first column of <code>shelter/arrivals.txt</code>. List each species once in alphabetical order.','Pipe cut into sort -u, or sort followed by uniq.'],
  ['Back up the roster','Copy <code>shelter/arrivals.txt</code> to <code>backup.txt</code> in your home directory. Keep the original.','Give cp the source path, then the destination.'],
  ['Archive the log','Create <code>archive</code> in your home directory and move <code>shelter/night.log</code> into it.','Run mkdir first, then mv.'],
- ['Hand over the keys','Create <code>handoff</code> at home. Copy both shelter records into it, keeping the originals. Finish by checking the new folder with <code>ls</code>.','Run mkdir, cp twice, then ls. Press Enter after each command.']
+ ['Hand over the keys','Create <code>handoff</code> at home. Copy <code>shelter/arrivals.txt</code> and <code>archive/night.log</code> into it, keeping the originals. Finish by checking the new folder with <code>ls</code>.','Run mkdir, cp twice, then ls. Press Enter after each command.']
 ]
 const labels={
  guide:['搜索命令','Search'],prefs:['插件设置','Plugins'],lang:['English','中文'],
